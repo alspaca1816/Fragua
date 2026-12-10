@@ -1,0 +1,1 @@
+{"error":{"category":"confirmation","code":"CONFIRMATION_REQUIRED","command":"deploy","details":{"operation":"deploy","requires_yes":true},"exit_code":4,"message":"Operation 'deploy' requires explicit confirmation. Re-run with --yes in non-interactive mode."},"kind":"error","ok":false,"protocol_version":"1.0"}

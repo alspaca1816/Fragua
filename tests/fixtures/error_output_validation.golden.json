@@ -1,0 +1,1 @@
+{"error":{"category":"output","code":"OUTPUT_VALIDATION_ERROR","command":"deploy","details":{"model":"DeployResult","validation_errors":[{"loc":["replicas"],"msg":"Input should be a valid integer","type":"int_type"}]},"exit_code":5,"message":"Command 'deploy' returned data that failed output contract validation."},"kind":"error","ok":false,"protocol_version":"1.0"}

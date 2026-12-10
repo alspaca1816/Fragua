@@ -1,6 +1,6 @@
 # ADR-0009: Packaging Layout, Build Backend, and Distribution Policy
 
-* **Status:** Accepted
+* **Status:** Proposed
 * **Date:** 2026-12-08
 
 ## Context

@@ -1,0 +1,1 @@
+{"command":"deploy","data":{"replicas":3,"service":"billing-api","status":"deployed"},"kind":"result","ok":true,"protocol_version":"1.0"}

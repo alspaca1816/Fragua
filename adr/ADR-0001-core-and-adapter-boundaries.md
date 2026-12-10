@@ -1,6 +1,6 @@
 # ADR-0001: Core and Adapter Architectural Boundaries
 
-* **Status:** Accepted
+* **Status:** Proposed
 * **Date:** 2026-12-08
 
 ## Context

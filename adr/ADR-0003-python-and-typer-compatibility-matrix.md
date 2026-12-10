@@ -1,6 +1,6 @@
 # ADR-0003: Python, Typer, and Pydantic Compatibility Matrix
 
-* **Status:** Accepted
+* **Status:** Proposed
 * **Date:** 2026-12-08
 
 ## Context

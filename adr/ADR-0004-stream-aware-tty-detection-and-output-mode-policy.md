@@ -1,6 +1,6 @@
 # ADR-0004: Independent Stream TTY Detection and Output Mode Policy
 
-* **Status:** Accepted
+* **Status:** Proposed
 * **Date:** 2026-12-07
 
 ## Context
