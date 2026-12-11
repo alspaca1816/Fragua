@@ -1,40 +1,44 @@
-# CLIForge Requirements Specification (`v0.1`)
+# CLIForge Requirements Specification & Traceability Matrix (`v0.1` — Reconciled)
 
-## 1. Functional Requirements
-* **`FR-001` (Typer Integration):** Integrate with existing `typer.Typer` applications without rewriting business logic, custom argument parsing, or altering existing command names, hierarchy, arguments, options, parameter types, callbacks, or `--help` output. Support global CLIForge options (`--output`, `--yes`, `--cliforge-discover`) in both root and leaf positions.
-* **`FR-002` (Per-Stream TTY Detection):** Inspect `stdin`, `stdout`, and `stderr` TTY states independently via injectable streams. Resolve output format (`human` vs. `json`) from `stdout` TTY (overridable via `--output auto|human|json`) independently from confirmation prompt interactivity (`stdin` TTY).
-* **`FR-003A` (Pydantic Output Contracts & Deterministic JSON):** Support declaring Pydantic v2 `BaseModel` output contracts on commands, validating return values, and serializing deterministic UTF-8 JSON (`sort_keys=True`, LF `\n`, `Decimal`/`datetime`/`UUID`/`Enum`/optional/nested models, zero raw ANSI escape bytes).
-* **`FR-003B` (Legacy Command Backward Compatibility):** Preserve unmodified execution for existing commands without output contracts under `--output auto`, while rejecting explicit `--output json` on such commands with `ExitCode.UNSUPPORTED_OUTPUT` (`6`) and `error.code="UNSUPPORTED_OUTPUT_FORMAT"`.
-* **`FR-004` (Structured Errors via `stderr`):** Emit canonical `cliforge.error.v1` JSON error envelopes to `stderr` on failure. Ensure `stdout` receives `0` bytes for all CLIForge-controlled failures and contract-enabled commands, while preserving prior `stdout` output if a legacy `human_only` command fails mid-execution.
-* **`FR-005` (Stable Exit-Code Registry):** Provide a documented `ExitCode` registry (`0, 1, 2, 3, 4, 5, 6, 10, 130`) aligned with wire `ErrorCode` values while preserving Typer exit code `2`, preserving non-colliding host `typer.Exit(code=N)` codes, and deterministically remapping reserved exit-code collisions (`{2, 3, 4, 5, 6, 10, 130}`) to exit code `1` with `details.host_exit_code`.
-* **`FR-006` (Explicit Confirmation Protocol):** Allow commands to opt into confirmation gating (`ConfirmationSpec`). Enforce confirmation after argument validation and strictly before side effects: prompt via `stderr`/`stdin` when `stdin` is TTY, proceed when `--yes` is passed, and fail with `ExitCode.CONFIRMATION_REQUIRED` (`4`) when non-interactive without `--yes`.
-* **`FR-007` (Non-Executing Command Discovery):** Provide deterministic machine-readable command discovery (`cliforge.discovery.v1` via `--cliforge-discover` or API) exposing hierarchy, sorted `global_options`, parameters, choices, safe defaults, confirmation flags, and Pydantic JSON Schemas without executing callbacks.
-* **`FR-008` (Conformance Testing Utilities):** Provide lightweight testing helpers (`cliforge.testing`) and a test suite verifying human/JSON output, stream separation, exit codes, confirmations, discovery, legacy compatibility, and real OS subprocess behavior.
+## 1. Normative Requirements (`14` Requirements)
 
-## 2. Non-Functional, Compatibility, Security & Packaging Requirements
-* **`NFR-001` (Core Independence):** Keep core modules (`core`, `output`, `errors`, `exit_codes`, `confirmation`, `discovery`) free of top-level `typer` and external `click` imports, using structural duck-typing protocols.
-* **`NFR-002` (Determinism):** Produce byte-for-byte identical JSON outputs for identical inputs with zero random IDs or timestamps.
-* **`CMP-001` (Runtime, Framework & OS Matrix):** Support Python `>=3.11` (`3.11`–`3.13` tested baseline, `3.14`–`3.15` forward-compatible), Pydantic `>=2.5.3,<3.0.0`, Typer `>=0.29.2,<1.0.0`, and Tier-1 POSIX (`Linux`/`macOS`) / Tier-2 `Windows` compatibility.
-* **`SEC-001` (Secret Redaction & Traceback Suppression):** Redact environment secrets/tokens in errors, omit stack traces unless `debug=True`, and redact `envvar`-backed or sensitive default values during discovery.
-* **`PKG-001` (Installable Package & Distribution):** Package under `src/cliforge/` with `pyproject.toml` (`hatchling`), `py.typed`, valid `sdist` and `wheel` artifacts, and clean-environment installation verification.
+*(Governance Separation [`F-09` & `OBS-02`]: The inventory below defines the exact `14` requirements from the authoritative baseline. Normative `[APPROVED]` requirements state approved behavioral and architectural obligations independently of `[PROPOSED]` owner decisions `OD-01`–`OD-04`, which are isolated in Section 2.)*
+
+### Functional Requirements (`FR`)
+* **`FR-001` (Typer Application Integration) `[APPROVED]`:** Integrate with existing `typer.Typer` applications without rewriting command business logic, implementing a custom CLI argument parser, or altering existing command names, subcommand groups, arguments, options, parameter types, callbacks, or `--help` output. *(Contingent option-placement detail tracked under `OD-02` `[PROPOSED]`.)*
+* **`FR-002` (Per-Stream TTY Detection) `[APPROVED]`:** Inspect `stdin`, `stdout`, and `stderr` TTY capabilities independently via injectable `StreamSet`. Resolve output format (`human` vs. `json`) from `stdout` TTY (overridable via `--output auto|human|json`) independently from interactive prompt eligibility (`stdin` TTY).
+* **`FR-003A` (Pydantic Output Contracts & Deterministic JSON) `[APPROVED]`:** Support declaring Pydantic v2 `BaseModel` output contracts on commands, validating return values, and serializing deterministic UTF-8 JSON (`sort_keys=True`, LF `\n`, `Decimal`/`datetime`/`UUID`/`Enum`/optional/nested models, zero raw ANSI escape bytes, clean `BrokenPipeError` exit).
+* **`FR-003B` (Legacy Command Backward Compatibility) `[APPROVED]`:** Preserve unmodified execution for existing commands without output contracts under `--output auto`, while rejecting explicit `--output json` on such commands with `ExitCode.UNSUPPORTED_OUTPUT` (`6`) and `error.code="UNSUPPORTED_OUTPUT_FORMAT"`.
+* **`FR-004` (Structured Errors via `stderr`) `[APPROVED]`:** Emit canonical `cliforge.error.v1` JSON error envelopes to `stderr` on failure. Ensure `stdout` receives `0` bytes for all CLIForge-controlled failures and contract-enabled commands, while preserving prior `stdout` output if a legacy `human_only` command fails mid-execution.
+* **`FR-005` (Stable Exit-Code Registry) `[APPROVED]`:** Provide a documented `ExitCode` registry (`0, 1, 2, 3, 4, 5, 6, 10, 130`) aligned with wire `ErrorCode` values, preserving Typer exit code `2`, preserving non-colliding host `typer.Exit(code=N)` codes, and deterministically remapping reserved exit-code collisions (`{2, 3, 4, 5, 6, 10, 130}`) to exit code `1` with `details.host_exit_code`.
+* **`FR-006` (Explicit Confirmation Protocol) `[APPROVED]`:** Allow commands to opt into confirmation gating (`ConfirmationSpec`). Enforce confirmation after CLI argument validation and strictly before side effects: prompt via `stderr`/`stdin` when `stdin` is TTY, proceed when `--yes` is passed, and fail with `ExitCode.CONFIRMATION_REQUIRED` (`4`) when non-interactive without `--yes`. *(Contingent `--yes` placement tracked under `OD-02` `[PROPOSED]`.)*
+* **`FR-007` (Non-Executing Command Discovery) `[APPROVED]`:** Provide deterministic machine-readable command discovery (`cliforge.discovery.v1` via `--cliforge-discover` or `discover_commands()`) exposing command hierarchy, sorted `global_options`, parameters, choices, safe defaults, confirmation metadata, and Pydantic JSON Schemas without executing callbacks. *(Contingent flag-placement and inspection strategy tracked under `OD-02` & `OD-03` `[PROPOSED]`.)*
+* **`FR-008` (Conformance Testing Utilities) `[APPROVED]`:** Provide reusable testing helpers (`cliforge.testing`) and an automated test suite verifying human/JSON output, stream separation, exit codes, confirmations, discovery, legacy compatibility, and real OS subprocess behavior.
+
+### Non-Functional, Compatibility, Security & Packaging Requirements
+* **`NFR-001` (Core Independence) `[APPROVED]`:** Keep core modules (`core`, `output`, `errors`, `exit_codes`, `confirmation`, `discovery`) free of top-level `typer` and external `click` imports, and preserve lazy PEP 562 adapter loading at the package root. *(Contingent Typer/Click boundary mechanism tracked under `OD-03` `[PROPOSED]`.)*
+* **`NFR-002` (Determinism) `[APPROVED]`:** Produce byte-for-byte identical JSON outputs for identical inputs with zero random identifiers or timestamps.
+* **`CMP-001` (Runtime & Framework Compatibility) `[APPROVED]`:** Support Python `>=3.11`, Pydantic `>=2.5.3,<3.0.0`, and Typer `>=0.29.2,<1.0.0` with an explicit CI verification matrix. *(Contingent OS support tier policy tracked under `OD-01` and vendored Click policy under `OD-03` `[PROPOSED]`.)*
+* **`SEC-001` (Secret Redaction & Traceback Suppression) `[APPROVED]`:** Redact environment secrets/tokens in errors, suppress stack traces unless `debug=True`, and redact `envvar`-backed or sensitive default values during command discovery.
+* **`PKG-001` (Installable Package, Example & Distribution) `[APPROVED]`:** Package under `src/cliforge/` with PEP 621 `pyproject.toml`, PEP 561 `py.typed`, valid `sdist` and `wheel` builds, runnable reference integration example + usage documentation (`AC-DIST-03`), and clean-environment installation verification. *(Contingent PyPI name reservation/publishing restriction tracked under `OD-04` `[PROPOSED]`.)*
 
 ---
 
-## 3. End-to-End Traceability Matrix (`45` Acceptance Criteria Verified)
+## 2. Requirements Traceability Matrix (`RTM` — `14` Requirements, `0` Orphans)
 
-| Req ID | Architecture Decision | Task Card | Acceptance Criteria | Verification Test |
-|---|---|---|---|---|
-| `FR-001` | `ADR-0001`, `ADR-0002` | `TC-006` | `AC-TYPER-01`, `AC-TYPER-02`, `AC-TYPER-03`, `AC-TYPER-04` | `tests/test_typer_adapter.py` |
-| `FR-002` | `ADR-0004` | `TC-002` | `AC-CORE-01`..`AC-CORE-05` | `tests/test_core_streams.py` |
-| `FR-003A` | `ADR-0002` | `TC-003` | `AC-OUT-01`..`AC-OUT-06` | `tests/test_output_contracts.py` |
-| `FR-003B` | `ADR-0002` | `TC-003`, `TC-006` | `AC-OUT-07`, `AC-TYPER-03`, `AC-TYPER-04` | `tests/test_legacy_compat.py` |
-| `FR-004` | `ADR-0005` | `TC-004`, `TC-006` | `AC-ERR-01`, `AC-ERR-02`, `AC-ERR-03`, `AC-ERR-06` | `tests/test_errors_and_exits.py`, `tests/test_legacy_compat.py` |
-| `FR-005` | `ADR-0006` | `TC-004`, `TC-006` | `AC-ERR-04`, `AC-ERR-05`, `AC-TYPER-05` | `tests/test_errors_and_exits.py`, `tests/test_typer_adapter.py` |
-| `FR-006` | `ADR-0007` | `TC-005`, `TC-006` | `AC-CONF-01`..`AC-CONF-05` | `tests/test_confirmation.py` |
-| `FR-007` | `ADR-0008` | `TC-007` | `AC-DISC-01`..`AC-DISC-05` | `tests/test_discovery.py` |
-| `FR-008` | `ADR-0001`, `ADR-0010` | `TC-008` | `AC-TEST-01`..`AC-TEST-04` | `tests/test_conformance.py`, `tests/test_subprocess.py` |
-| `NFR-001` | `ADR-0001` | `TC-001`, `TC-002` | `AC-PKG-03` | `tests/test_architecture_boundaries.py` |
-| `NFR-002` | `ADR-0002`, `ADR-0008` | `TC-003`, `TC-007` | `AC-OUT-02`, `AC-DISC-05` | `tests/test_determinism_properties.py` |
-| `CMP-001` | `ADR-0003` | `TC-001`, `TC-009` | `AC-PKG-01`, `AC-PKG-04` | `tests/test_compatibility.py` |
-| `SEC-001` | `ADR-0005`, `ADR-0008` | `TC-004`, `TC-007` | `AC-ERR-03`, `AC-DISC-03` | `tests/test_security_redaction.py` |
-| `PKG-001` | `ADR-0009`, `ADR-0010` | `TC-001`, `TC-009` | `AC-PKG-01`, `AC-PKG-02`, `AC-DIST-01`..`AC-DIST-04` | Clean venv wheel/sdist build script |
+| Req ID | Normative Class. | Source | Related ADR (`Proposed`) | Contingent Owner Decision (`[PROPOSED]`) | Task Card(s) | Acceptance Criteria | Validation | Target Checkpoint(s) |
+|---|---|---|---|---|---|---|---|---|
+| **`FR-001`** | `[APPROVED]` | `CP-1` | `ADR-0001`, `ADR-0002` | `OD-02` (Dual-position global options) | `TC-001` (smoke), `TC-006` (adapter) | `AC-TYPER-01`..`04` | `test_typer_smoke.py` (`CP-03`), `test_typer_adapter.py` (`CP-04`) | `CP-03`, `CP-04` |
+| **`FR-002`** | `[APPROVED]` | `CP-1` | `ADR-0004` | None | `TC-002`, `TC-006` | `AC-CORE-01`..`05` | `tests/test_core_streams.py` (8-state TTY matrix) | `CP-04` |
+| **`FR-003A`** | `[APPROVED]` | `CP-1` | `ADR-0002` | None | `TC-003`, `TC-006` | `AC-OUT-01`..`06` | `tests/test_output_contracts.py` + Golden Fixture 1 | `CP-04` |
+| **`FR-003B`** | `[APPROVED]` | `CP-1` | `ADR-0002` | None | `TC-003`, `TC-006` | `AC-OUT-07`, `AC-TYPER-03`, `AC-TYPER-04` | `tests/test_legacy_compat.py` | `CP-04` |
+| **`FR-004`** | `[APPROVED]` | `CP-1` | `ADR-0005` | `OD-03` (Duck-typed exceptions) | `TC-004`, `TC-006` | `AC-ERR-01`..`03`, `AC-ERR-06` | `tests/test_errors_and_exits.py`, `tests/test_legacy_compat.py` | `CP-04` |
+| **`FR-005`** | `[APPROVED]` | `CP-1` | `ADR-0006` | None | `TC-004`, `TC-006` | `AC-ERR-04`, `AC-ERR-05`, `AC-TYPER-05` | `tests/test_errors_and_exits.py`, `tests/test_typer_adapter.py` | `CP-04` |
+| **`FR-006`** | `[APPROVED]` | `CP-1` | `ADR-0007` | `OD-02` (Dual-position `--yes`) | `TC-005`, `TC-006` | `AC-CONF-01`..`05` | `tests/test_confirmation.py`, `tests/test_typer_adapter.py` | `CP-04` |
+| **`FR-007`** | `[APPROVED]` | `CP-1` | `ADR-0008` | `OD-02`, `OD-03` | `TC-007` | `AC-DISC-01`..`05` | `tests/test_discovery.py` + Golden Fixture 3 | `CP-04` |
+| **`FR-008`** | `[APPROVED]` | `CP-1` | `ADR-0001`, `ADR-0010` | `OD-01` (OS tier scope) | `TC-008` | `AC-TEST-01`..`04` | `test_conformance.py`, `test_subprocess.py` | `CP-05` |
+| **`NFR-001`** | `[APPROVED]` | `CP-1` | `ADR-0001` | `OD-03` (Vendored Click access) | `TC-001` (root), `TC-002`–`005`,`007` (per-module), `TC-008` (full suite) | `AC-PKG-03a`, `AC-PKG-03b`, `AC-PKG-03c` | `test_package_foundation.py` (`CP-03`), unit import checks (`CP-04`), `test_architecture_boundaries.py` (`CP-05`) | `CP-03`, `CP-04`, `CP-05` |
+| **`NFR-002`** | `[APPROVED]` | `CP-1` | `ADR-0002`, `ADR-0008` | None | `TC-003`, `TC-007`, `TC-008` | `AC-OUT-02`, `AC-DISC-05`, `AC-TEST-02` | `tests/test_determinism_properties.py` (Hypothesis) | `CP-05` |
+| **`CMP-001`** | `[APPROVED]` | `CP-1` | `ADR-0003` | `OD-01` (OS tiers), `OD-03` | `TC-001`, `TC-006`, `TC-009` | `AC-PKG-01` | Live Python check (`CP-03`), `.github/workflows/compatibility.yml` & `test_compatibility_matrix.py` (`CP-06`) | `CP-03`, `CP-06` |
+| **`SEC-001`** | `[APPROVED]` | `CP-1` | `ADR-0005`, `ADR-0008` | None | `TC-004`, `TC-007`, `TC-008` | `AC-ERR-03`, `AC-DISC-03` | `test_errors_and_exits.py`, `test_discovery.py`, Hypothesis | `CP-04`, `CP-05` |
+| **`PKG-001`** | `[APPROVED]` | `CP-1` | `ADR-0009`, `ADR-0010` | `OD-04` (PyPI deferral) | `TC-001`, `TC-009` | `AC-PKG-01`..`04`, `AC-DIST-01`..`04` | `python -m build`, `twine check`, `tempfile.TemporaryDirectory` `venv`, `test_example_integration.py` | `CP-03`, `CP-06` |

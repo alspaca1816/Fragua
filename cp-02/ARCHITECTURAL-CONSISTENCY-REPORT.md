@@ -1,30 +1,42 @@
-# CP-02 Architectural Consistency Report
+# CP-02 Architectural Consistency Report (Reconciled)
 
 * **Checkpoint:** `CP-02`
-* **Date:** 2026-12-08
-* **Scope:** Cross-validation of `ARCHITECTURE.md`, `CLI_PROTOCOL.md`, `COMPATIBILITY.md`, `ADR-0001`–`ADR-0010`, `REQUIREMENTS.md`, `ACCEPTANCE_CRITERIA.md`, `IMPLEMENTATION_PLAN.md`, `TESTING.md`, and `TC-001`–`TC-009`.
+* **Date:** 2026-12-10
+* **Scope:** Cross-document consistency verification across `AGENTS.md`, `docs/ARCHITECTURE.md`, `docs/CLI_PROTOCOL.md`, `docs/COMPATIBILITY.md`, `docs/REQUIREMENTS.md`, `docs/ACCEPTANCE_CRITERIA.md`, `docs/IMPLEMENTATION_PLAN.md`, `docs/TESTING.md`, `adr/ADR-0001`–`ADR-0010`, `cp-02/*`, `task-cards/TC-001`–`TC-009`, and `tests/fixtures/*.golden.json`.
 
 ---
 
-## 1. Ten-Area Architectural Consistency Matrix
-
-| Architectural Area | Authoritative Specification | Task Card Ownership | Consistency Verification Result |
-|---|---|---|---|
-| **1. Core / Adapter Boundaries** | `ADR-0001`, `ARCHITECTURE.md` §3: Core modules (`core`, `output`, `errors`, `exit_codes`, `confirmation`, `discovery`) have zero top-level `typer` or external `click` imports; structural `typing.Protocol` duck-typing is used in `errors.py` and `discovery.py`. | `TC-001` (boundary test), `TC-002`, `TC-003`, `TC-004`, `TC-005`, `TC-007` (core); `TC-006` (`adapters/typer.py`). | **PASS** — Enforced by `tests/test_package_foundation.py` and `tests/test_architecture_boundaries.py`. |
-| **2. Output Contract & Serialization** | `ADR-0002`, `CLI_PROTOCOL.md` §2: Pydantic v2 `BaseModel` validation, atomic canonical UTF-8 JSON (`sort_keys=True`, `separators=(",", ":")`, `allow_nan=False`, LF `\n`), `\u001b` ESC escaping, `BrokenPipeError` clean exit, and legacy `human_only` pass-through. | `TC-003` (`output.py`), `TC-006` (`adapters/typer.py`). | **PASS** — `TC-003` depends on `TC-004` so `OutputValidationError` and `OutputSerializationError` inherit directly from `CLIForgeError`. |
-| **3. Error Model & Exit-Code Mapping** | `ADR-0005`, `ADR-0006`, `CLI_PROTOCOL.md` §3: 10 wire `ErrorCode` (`StrEnum`) values mapped to 9 numeric `ExitCode` (`IntEnum`) values (`0,1,2,3,4,5,6,10,130`), preserving non-reserved host `typer.Exit(code=N)` and remapping reserved collisions (`{2,3,4,5,6,10,130}`) to `1` with `details.host_exit_code`. | `TC-004` (`exit_codes.py`, `errors.py`), `TC-006` (adapter exception hook). | **PASS** — Single authoritative mapping table in `CLI_PROTOCOL.md` §3. |
-| **4. `stdout` / `stderr` Separation** | `ARCHITECTURE.md` §4, `CLI_PROTOCOL.md` §3: `0` bytes on `stdout` for all CLIForge-controlled failures and contract-enabled commands; legacy `human_only` commands preserve prior `stdout` writes if failing mid-execution while `stderr` receives `ErrorEnvelope`. | `TC-003`, `TC-004`, `TC-005`, `TC-006`, `TC-008`. | **PASS** — Explicitly covered by `AC-ERR-01`, `AC-ERR-06`, and `tests/test_legacy_compat.py`. |
-| **5. TTY & Output Mode Policy** | `ADR-0004`, `ARCHITECTURE.md` §4: Independent `stdin`, `stdout`, `stderr` TTY checks on injectable `StreamSet`; output format driven by `--output` and `stdout.isatty()`; prompt interactivity driven by `--yes` and `stdin.isatty()`. | `TC-002` (`core.py`). | **PASS** — All 8 combinations parameterized in `tests/test_core_streams.py`. |
-| **6. Confirmation Policy** | `ADR-0007`, `ARCHITECTURE.md` §6: `ConfirmationSpec` evaluated after parameter validation (`exit_code=2`) and strictly before side effects; prompts on `stderr`, reads `stdin`; non-TTY without `--yes` fails with `CONFIRMATION_REQUIRED` (`4`). | `TC-005` (`confirmation.py`), `TC-006` (adapter lifecycle). | **PASS** — Verified by side-effect spy tests (`AC-CONF-01`..`05`). |
-| **7. Command Discovery** | `ADR-0008`, `CLI_PROTOCOL.md` §4: Duck-typed non-executing command tree inspection (`cliforge.discovery.v1`), `commands[]` sorted by `path`, `global_options[]` sorted by `name`, `hidden=True` excluded, `envvar`/sensitive defaults redacted, `--cliforge-discover` always emits JSON. | `TC-007` (`discovery.py`, `adapters/typer.py`). | **PASS** — Golden Fixture 3 matches schema and sort order byte-for-byte. |
-| **8. Compatibility Matrix** | `ADR-0003`, `COMPATIBILITY.md`: `requires-python = ">=3.11"` (`3.11`–`3.13` baseline, `3.14`–`3.15` forward-compatible), `pydantic>=2.5.3,<3.0.0`, `typer>=0.29.2,<1.0.0`, no standalone `click` dependency, Tier-1 Linux/macOS & Tier-2 Windows. | `TC-001` (`pyproject.toml`), `TC-006` (runtime version `UserWarning`), `TC-009` (clean-venv check). | **PASS** — Pending `OD-01` and `OD-03` owner ratification. |
-| **9. Public API & Exports** | `AGENTS.md` §4, `ARCHITECTURE.md` §8: Canonical class `CLIForge` (and `adapt_typer`), `ExecutionConfig`, `StreamSet`, `OutputMode`, `ResolvedFormat`, `OutputContract`, `ConfirmationSpec`, `ExitCode`, `ErrorCode`, `CLIForgeError`, `ErrorEnvelope`, `SecretRedactor`, `discover_commands`, `DiscoveryDocument`. | `TC-001`–`TC-007` (`src/cliforge/__init__.py` `__all__`). | **PASS** — Zero deprecated `CLIForgeTyper` references remain. |
-| **10. Packaging & Distribution** | `ADR-0009`, `ADR-0010`: `src/cliforge/` layout, `hatchling` backend, PEP 561 `py.typed`, no `[project.scripts]` executable, `sdist` + `wheel` validated via `twine check` and isolated `venv` install. | `TC-001`, `TC-009`. | **PASS** — Pending `OD-04` owner ratification. |
+## 1. Governance & Evidence Boundary (`OBS-03`)
+* **Owner-Corrected ADR Status (`[OWNER-CONFIRMED]`):** `adr/ADR-0001` through `adr/ADR-0010` carry status **`Proposed`**. They are **not** marked `Accepted`, and this report treats them strictly as `[PROPOSED]` architectural designs awaiting owner ratification at `CP-02` exit.
+* **Pending Owner Decisions (`[PROPOSED]`):** `OD-01` through `OD-04` remain unratified (`[PROPOSED]`).
+* **Unverified Runtime/CI Evidence (`[UNVERIFIED]`):** Live Python/toolchain versions (`ENV-01`) and GitHub Actions compatibility matrix execution (`F-06`) remain unexecuted until `CP-03` and `CP-06`.
 
 ---
 
-## 2. Structural Integrity Audit
-* **Circular Package Dependencies:** **None.** Dependency flow is strictly unidirectional:
-  `exit_codes` → `errors` → (`output`, `confirmation`) → `discovery` → `adapters.typer` → `__init__.py` (with `core` imported by `output`, `errors`, `confirmation`, `adapters.typer`, and `testing`).
-* **Duplicate Responsibilities:** **None.** Typer owns CLI parsing, parameter conversion, Pydantic input validation, and `--help`; CLIForge owns output contracts, stream separation, structured errors, exit codes, confirmations, and discovery.
-* **Shared-File Contention Check:** **Resolved.** Each source module is owned by a single primary Task Card (`core.py` → `TC-002`; `exit_codes.py` & `errors.py` → `TC-004`; `output.py` → `TC-003`; `confirmation.py` → `TC-005`; `adapters/typer.py` → `TC-006`; `discovery.py` → `TC-007`; `testing.py` → `TC-008`).
+## 2. Shared-File Ownership & Contention Resolution (`F-08`)
+Unlike earlier drafts that falsely claimed contention was resolved while `TC-003` and `TC-005` both listed `src/cliforge/__init__.py`, shared-file modifications are now strictly governed by single-owner initialization plus serialized sequential updates:
+1. **`src/cliforge/__init__.py`:**
+   * `TC-001` (Batch 1): Creates `__init__.py` with `__version__`, `__all__ = ["__version__"]`, and the PEP 562 `__getattr__` lazy-export scaffold.
+   * `TC-002` (Batch 2), `TC-003` (Batch 3A), `TC-004` (Batch 3B), `TC-005` (Batch 4): **Prohibited from modifying `__init__.py`**. Batch 3 (`TC-003` || `TC-004`) modifies completely disjoint files (`output.py` vs. `exit_codes.py`/`errors.py`).
+   * `TC-006` (Batch 5): Single centralized owner assembling all core exports (`core`, `output`, `errors`, `exit_codes`, `confirmation`) and PEP 562 lazy adapter exports (`CLIForge`, `adapt_typer`, `CLIForgeConfigurationError`).
+   * `TC-007` (Batch 6 — Serialized): Appends discovery exports (`discover_commands`, `DiscoveryDocument`, `CommandDescriptor`, `ParameterDescriptor`).
+   * `TC-008` (Batch 7 — Serialized): Appends testing exports (`StreamHarness`, `assert_json_result`, `assert_json_error`, `assert_discovery_document`, `assert_clean_error_streams`, `assert_no_raw_ansi`).
+2. **`src/cliforge/adapters/typer.py`:** Created in `TC-006` (Batch 5); extended sequentially with `--cliforge-discover` in `TC-007` (Batch 6).
+3. **`CLIForge/README.md`:** Initial stub created in `TC-001` (Batch 1); finalized in `TC-009` (Batch 8).
+
+---
+
+## 3. Ten-Area Architectural Consistency Matrix
+
+| # | Architectural Area | Authoritative Sources | Governance State | Task Card Ownership | Consistency Status |
+|---|---|---|---|---|---|
+| **1** | **Core / Adapter Boundaries & Lazy PEP 562 Exports** | `ARCHITECTURE.md` §3, `ADR-0001` (`Proposed`), `OD-03` (`[PROPOSED]`) | `ARCHITECTURE.md` `[APPROVED]`; `ADR-0001` & `OD-03` `[PROPOSED]` | `TC-001` (`AC-PKG-03a`), `TC-002`–`005`, `TC-007` (`AC-PKG-03b`), `TC-006` (`adapters/typer.py`), `TC-008` (`AC-PKG-03c`) | **PASS** (`F-08` & `F-11` reconciled) |
+| **2** | **Output Contracts & Deterministic JSON** | `ARCHITECTURE.md` §5, `CLI_PROTOCOL.md` §2, `ADR-0002` (`Proposed`), Golden Fixture 1 | `ARCHITECTURE.md` & `CLI_PROTOCOL.md` `[APPROVED]`; `ADR-0002` `[PROPOSED]` | `TC-003`, `TC-006`, `TC-008` | **PASS** |
+| **3** | **Structured Errors & Exit-Code Registry** | `ARCHITECTURE.md` §5, `CLI_PROTOCOL.md` §3, `ADR-0005` & `ADR-0006` (`Proposed`), Golden Fixtures 2A–2C | `ARCHITECTURE.md` & `CLI_PROTOCOL.md` `[APPROVED]`; `ADR-0005`/`0006` `[PROPOSED]` | `TC-004`, `TC-006`, `TC-008` | **PASS** |
+| **4** | **`stdout` / `stderr` Stream Separation** | `ARCHITECTURE.md` §4, `ACCEPTANCE_CRITERIA.md` | `[APPROVED]` | `TC-003`, `TC-004`, `TC-005`, `TC-006`, `TC-008` | **PASS** |
+| **5** | **Per-Stream TTY & Output Mode Policy** | `ARCHITECTURE.md` §4, `ADR-0004` (`Proposed`) | `ARCHITECTURE.md` `[APPROVED]`; `ADR-0004` `[PROPOSED]` | `TC-002`, `TC-008` | **PASS** |
+| **6** | **Explicit Confirmation Protocol** | `ARCHITECTURE.md` §6, `ADR-0007` (`Proposed`) | `ARCHITECTURE.md` `[APPROVED]`; `ADR-0007` `[PROPOSED]` | `TC-005`, `TC-006`, `TC-008` | **PASS** |
+| **7** | **Non-Executing Command Discovery** | `ARCHITECTURE.md` §7, `CLI_PROTOCOL.md` §4, `ADR-0008` (`Proposed`), `OD-02` & `OD-03` (`[PROPOSED]`), Golden Fixture 3 | `ARCHITECTURE.md` & `CLI_PROTOCOL.md` `[APPROVED]`; `ADR-0008`/`OD-02`/`OD-03` `[PROPOSED]` | `TC-007`, `TC-008` | **PASS** |
+| **8** | **Compatibility Matrix & CI Verification** | `COMPATIBILITY.md`, `ADR-0003` (`Proposed`), `OD-01` (`[PROPOSED]`) | `COMPATIBILITY.md` `[APPROVED]`; `ADR-0003` & `OD-01` `[PROPOSED]` | `TC-001` (`ENV-01`), `TC-009` (`.github/workflows/compatibility.yml` `[PROPOSED]`) | **PASS** (`F-06` reconciled) |
+| **9** | **Public API & Serialized Export Assembly** | `AGENTS.md` §2, `ARCHITECTURE.md` §8 | `[APPROVED]` | `TC-001` → `TC-006` → `TC-007` → `TC-008` | **PASS** (`F-08` reconciled) |
+| **10** | **Packaging, Clean-Venv & Distribution** | `ADR-0009` & `ADR-0010` (`Proposed`), `OD-04` (`[PROPOSED]`) | `ADR-0009`/`0010` & `OD-04` `[PROPOSED]` | `TC-001`, `TC-009` | **PASS** (`F-13` reconciled) |

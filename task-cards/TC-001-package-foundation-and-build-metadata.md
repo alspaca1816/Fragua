@@ -1,57 +1,48 @@
 # Task Card: TC-001
 
-## Metadata
+## 1. Identification
 * **Task ID:** `TC-001`
-* **Title:** Package Foundation and Build Metadata
+* **Title:** Package Foundation, Build Metadata, Lazy Export Scaffold, and Typer Smoke Fixture
 * **Priority:** P0 (Blocker)
-* **Status:** Pending CP-1/CP-2 Approval
-* **Dependencies:** None (`CP-0` runtime environment check executes as Step 1)
-* **Related Requirements:** `PKG-001`, `CMP-001`, `NFR-001`
-* **Related ADRs:** `ADR-0001`, `ADR-0003`, `ADR-0009`, `ADR-0010`
+* **Target Checkpoint:** `CP-03` (Package Foundation)
+* **Status:** `PENDING CP-02 APPROVAL` *(Dependencies satisfied; awaiting explicit owner approval of `CP-02` and ratification of `OD-01`–`OD-04` / `ADR-0001`–`ADR-0010` before starting `CP-03`)*
 
-## 1. Objective
-Complete live `CP-0` runtime environment verification and establish the installable `CLIForge` package skeleton (`src/cliforge/`), PEP 621 `pyproject.toml`, strict quality tool configurations (`ruff`, `mypy --strict`, `pytest`), and architecture-boundary smoke tests (`CP-3`).
+## 2. Purpose
+* **Objective:** Execute live `CP-0` runtime verification (`ENV-01`), scaffold the installable `CLIForge` package (`src/cliforge/`), configure PEP 621 `pyproject.toml` and strict quality tools (`ruff`, `mypy --strict`, `pytest`), implement the PEP 562 `__getattr__` lazy-export foundation in `src/cliforge/__init__.py`, verify root import isolation (`AC-PKG-03a`), and execute a basic Typer integration smoke fixture (`tests/test_typer_smoke.py`) to satisfy all `CP-03` exit criteria.
+* **Requirements Covered:** `PKG-001`, `CMP-001`, `NFR-001` (`AC-PKG-03a` `CP-03` root check), `FR-001` (`CP-03` Typer smoke fixture)
+* **Related ADRs / Decisions:** `ADR-0001` (`Proposed`), `ADR-0003` (`Proposed`), `ADR-0009` (`Proposed`), `ADR-0010` (`Proposed`), `OD-03` (`[PROPOSED]`), `OD-04` (`[PROPOSED]`)
 
-## 2. Context
-CLIForge is a greenfield standalone Python library (`cliforge`) using `hatchling` and the `src/` layout (`ADR-0009`). Runtime dependencies are strictly `pydantic>=2.5.3,<3.0.0` and `typer>=0.29.2,<1.0.0` on Python `>=3.11` (`ADR-0003`). Core modules must never import `typer` or standalone `click` at module top level (`ADR-0001`).
+## 3. Target Areas & File Ownership (`F-08`)
+* **Target Areas (Create):**
+  * `CLIForge/pyproject.toml`
+  * `CLIForge/README.md` (initial package stub; finalized in `TC-009`)
+  * `CLIForge/src/cliforge/_version.py`
+  * `CLIForge/src/cliforge/py.typed`
+  * `CLIForge/src/cliforge/__init__.py` (initializer: `__version__`, `__all__ = ["__version__"]`, and PEP 562 `__getattr__` lazy-export mechanism)
+  * `CLIForge/src/cliforge/adapters/__init__.py`
+  * `CLIForge/tests/__init__.py`
+  * `CLIForge/tests/test_package_foundation.py`
+  * `CLIForge/tests/test_typer_smoke.py`
+* **Out of Scope:** Implementing `core.py` (`TC-002`), `CLIForge` adapter (`TC-006`), or PyPI publishing (`OD-04`).
 
-## 3. Target Areas
-Create the following files under `CLIForge/`:
-* `CLIForge/pyproject.toml`
-* `CLIForge/README.md`
-* `CLIForge/src/cliforge/__init__.py`
-* `CLIForge/src/cliforge/_version.py`
-* `CLIForge/src/cliforge/py.typed`
-* `CLIForge/src/cliforge/adapters/__init__.py`
-* `CLIForge/tests/__init__.py`
-* `CLIForge/tests/test_package_foundation.py`
-
-## 4. Constraints
-* Do **not** declare standalone `click` in `pyproject.toml` dependencies (`ADR-0003` / `C-1`).
-* Do **not** create a `[project.scripts]` executable entrypoint (`ADR-0009`).
-* Do **not** import `typer` or `click` inside `src/cliforge/__init__.py` or `_version.py`. (This constraint is permanent and survives `TC-001`: later task cards must preserve it — `TC-006` re-exports the adapter symbols `CLIForge` / `adapt_typer` from `__init__.py` **lazily** via a PEP 562 module-level `__getattr__`, never via a top-level import of `cliforge.adapters.typer`.)
-* Do **not** implement business logic belonging to `TC-002` through `TC-008`.
-* Do **not** modify any files outside `CLIForge/`.
+## 4. Dependencies
+* **Predecessor Task Cards:** None (Root task; gated on explicit owner `CP-02` approval and Step 1 `ENV-01` runtime check).
 
 ## 5. Acceptance Criteria
-1. Live Python version (`>=3.11`) and installed `typer` / `pydantic` versions are recorded in the `CP-0` baseline log.
-2. `CLIForge/pyproject.toml` defines `name = "cliforge"`, `requires-python = ">=3.11"`, `build-backend = "hatchling.build"`, runtime dependencies `pydantic>=2.5.3,<3.0.0` and `typer>=0.29.2,<1.0.0`, and `dev` extras (`pytest`, `pytest-cov`, `hypothesis`, `ruff`, `mypy`, `build`, `twine`).
-3. `src/cliforge/_version.py` defines `__version__: str = "0.1.0"`, re-exported in `src/cliforge/__init__.py` via `__all__`.
-4. `src/cliforge/py.typed` exists and is packaged inside the built wheel.
-5. `ruff check src tests`, `ruff format --check src tests`, `mypy --strict src tests`, and `pytest` all pass with exit code `0`.
-6. `python -m build` produces `dist/cliforge-0.1.0.tar.gz` and `dist/cliforge-0.1.0-py3-none-any.whl`, and `twine check dist/*` passes.
+1. **Given** the local builder environment (`ENV-01`), **When** `python --version` executes, **Then** Python `>=3.11` is confirmed and logged in the `CP-03` evidence report (`AC-PKG-01`).
+2. **Given** `CLIForge/pyproject.toml`, **When** parsed as TOML, **Then** `project.name == "cliforge"`, `requires-python == ">=3.11"`, `build-backend == "hatchling.build"`, `dependencies` contains only `pydantic>=2.5.3,<3.0.0` and `typer>=0.29.2,<1.0.0`, and `[project.scripts]` is absent (`AC-PKG-01`).
+3. **Given** a fresh Python subprocess executing `import cliforge`, **When** `sys.modules` is inspected, **Then** `cliforge.__version__ == "0.1.0"`, PEP 562 `__getattr__` is defined, and neither `"typer"` nor `"click"` is loaded (`AC-PKG-02`, `AC-PKG-03a`).
+4. **Given** `tests/test_typer_smoke.py`, **When** `uv run pytest tests/test_typer_smoke.py` executes, **Then** a basic `typer.Typer()` app executes a command via `CliRunner` and exits `0`.
+5. **Given** `CLIForge/` prior to `examples/` existing, **When** Phase 1 quality gates (`src tests`) and `python -m build && twine check dist/*` run, **Then** all exit `0` (`AC-PKG-04`, `AC-DIST-01`, `AC-DIST-02`, `AC-DIST-04`).
 
-## 6. Tests
-* `tests/test_package_foundation.py`:
-  * Verifies `cliforge.__version__ == "0.1.0"`.
-  * Verifies `typer` and `click` are not present in `sys.modules` after `import cliforge` in a fresh subprocess (permanent regression guard for the PEP 562 lazy adapter-export policy; remains active through `TC-009` per `IMPLEMENTATION_PLAN.md` §4 Rule 1 and must never be deleted, skipped, or weakened).
-* Execution commands:
-  ```bash
-  cd CLIForge
-  python --version
-  uv sync --dev
-  uv run ruff check src tests
-  uv run ruff format --check src tests
-  uv run mypy --strict src tests
-  uv run pytest
-  uv run python -m build && uv run twine check dist/*
+## 6. Validation Commands (Phase 1 — `F-10`)
+```bash
+cd CLIForge
+python --version
+uv sync --dev
+uv run ruff check src tests
+uv run ruff format --check src tests
+uv run mypy --strict src tests
+uv run pytest --cov=cliforge --cov-report=term-missing
+uv run python -m build && uv run twine check dist/*
+```

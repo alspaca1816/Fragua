@@ -1,46 +1,39 @@
 # Task Card: TC-003
 
-## Metadata
+## 1. Identification
 * **Task ID:** `TC-003`
 * **Title:** Output Contracts and Deterministic JSON / Human Serialization
 * **Priority:** P0 (Blocker)
-* **Status:** Ready
-* **Dependencies:** `TC-002`
-* **Related Requirements:** `FR-003A`, `FR-003B`, `NFR-001`, `NFR-002`
-* **Related ADRs:** `ADR-0001`, `ADR-0002`
+* **Target Checkpoint:** `CP-04` (Protocol Integration)
+* **Status:** `BLOCKED BY PREDECESSOR (PENDING CP-02 APPROVAL)` *(Requires `CP-02` owner approval and `TC-002` completion)*
 
-## 1. Objective
-Implement `src/cliforge/output.py` to define `OutputContract`, validate command return values against Pydantic v2 `BaseModel` schemas, emit deterministic `cliforge.result.v1` JSON to `stdout`, and render human-readable output when `ResolvedFormat.HUMAN` is active.
+## 2. Purpose
+* **Objective:** Implement `src/cliforge/output.py` providing `OutputContract`, Pydantic v2 return-value validation, atomic canonical `cliforge.result.v1` JSON serialization, `HumanRenderer` rendering, ASCII ESC escaping (`\u001b`), and clean `BrokenPipeError` handling.
+* **Requirements Covered:** `FR-003A`, `FR-003B`, `NFR-001` (`AC-PKG-03b` `output.py` import check), `NFR-002`
+* **Related ADRs / Decisions:** `ADR-0001` (`Proposed`), `ADR-0002` (`Proposed`)
 
-## 2. Context
-Per `docs/CLI_PROTOCOL.md` Section 2 and `ADR-0002`, commands opting into structured output declare a Pydantic v2 `BaseModel`. Return values are validated via `model.model_validate(...)`, dumped via `model_dump(mode="json")`, wrapped in `{"command": ..., "data": ..., "kind": "result", "ok": true, "protocol_version": "1.0"}`, and serialized with `sort_keys=True`, `ensure_ascii=False`, `separators=(",", ":")`, `allow_nan=False`, and a trailing `\n`.
+## 3. Target Areas & File Ownership (`F-08`)
+* **Target Areas (Create):**
+  * `CLIForge/src/cliforge/output.py`
+  * `CLIForge/tests/test_output_contracts.py`
+* **Prohibited Modifications:** **Do NOT modify `src/cliforge/__init__.py`** (public export assembly is centralized in `TC-006` so Batch 3 `TC-003` || `TC-004` stays 100% file-disjoint per `F-08`).
 
-## 3. Target Areas
-* Create `CLIForge/src/cliforge/output.py`
-* Update `CLIForge/src/cliforge/__init__.py` (export `OutputContract`, `render_command_output`, `serialize_result_envelope`)
-* Create `CLIForge/tests/test_output_contracts.py`
-
-## 4. Constraints
-* `src/cliforge/output.py` must **not** import `typer` or `click`.
-* Never write partial output to `streams.stdout` if validation or JSON serialization fails; raise `OutputValidationError` or `OutputSerializationError` (defined in `output.py` or `errors.py`—coordinate clean exception inheritance) before writing to `stdout`.
-* Never include timestamps, random IDs, or ANSI escape codes in JSON output.
-* Strip ANSI escape codes from default `HumanRenderer` output when `config.no_color` is `True` or `is_stream_tty(streams.stdout)` is `False`.
+## 4. Dependencies
+* **Predecessor Task Cards:** `TC-002` (Mandatory — `StreamSet`, `ResolvedFormat`, `ExecutionConfig`).
+* **Parallelization Note:** Executes concurrently with `TC-004` in Batch 3 with zero shared files.
 
 ## 5. Acceptance Criteria
-1. `OutputContract(model=MyModel, human_renderer=None)` validates both `MyModel` instances and raw `dict` values compatible with `MyModel`.
-2. `serialize_result_envelope(command="deploy", payload=result, contract=contract)` produces exact `cliforge.result.v1` JSON matching Golden Fixture 1 in `docs/CLI_PROTOCOL.md`.
-3. `Decimal`, `datetime`, `UUID`, `Enum`, `None` optional fields, and nested `BaseModel` objects serialize deterministically with sorted keys.
-4. Invalid return values raise `OutputValidationError` carrying structured Pydantic error locations/messages, and `float("nan")` raises `OutputSerializationError`.
-5. `render_command_output(...)` writes canonical JSON + `\n` to `streams.stdout` under `ResolvedFormat.JSON` and invokes custom `human_renderer` (or default key-value `HumanRenderer`) under `ResolvedFormat.HUMAN`.
+1. **Given** `DeployResult(service="billing-api", replicas=3, status="deployed")`, **When** serialized, **Then** output matches `tests/fixtures/result_deploy.golden.json` byte-for-byte with trailing LF `\n` (`AC-OUT-01`).
+2. **Given** identical model inputs serialized 100 times, **When** compared, **Then** all 100 byte sequences are identical (`AC-OUT-02`).
+3. **Given** `Decimal`, UTC `datetime`, `UUID`, `Enum`, `None`, nested `BaseModel`, and `"\x1b[31mred\x1b[0m"`, **When** serialized to JSON, **Then** all serialize cleanly and ESC bytes appear as `\u001b` (`AC-OUT-03`, `AC-OUT-04`).
+4. **Given** invalid return data or `float("nan")`, **When** `render_command_output` runs, **Then** `0` bytes write to `streams.stdout` and `OutputValidationError` or `OutputSerializationError` (`exit_code=5`) is raised (`AC-OUT-05`).
+5. **Given** `ResolvedFormat.HUMAN`, `BrokenPipeError` on `stdout`, or `import cliforge.output` in a clean subprocess, **Then** human text renders cleanly, `BrokenPipeError` is suppressed, and neither `typer` nor `click` is imported (`AC-OUT-06`, `AC-PKG-03b`).
 
-## 6. Tests
-* `tests/test_output_contracts.py`:
-  * Golden Fixture 1 byte-for-byte match (`deploy` result).
-  * Nested models, `Decimal("12.34")`, UTC `datetime`, `UUID`, `Enum`, and `Optional[str] = None`.
-  * Determinism check (100 iterations yield identical bytes).
-  * Invalid model data and `NaN` value leave `streams.stdout.getvalue() == ""` and raise typed output errors.
-  * `ResolvedFormat.HUMAN` default rendering and custom `human_renderer` rendering.
-* Execution commands:
-  ```bash
-  cd CLIForge
-  uv run ruff check src tests && uv run mypy --strict src tests && uv run pytest tests/test_output_contracts.py
+## 6. Validation Commands (Phase 1 — `F-10`)
+```bash
+cd CLIForge
+uv run ruff check src tests
+uv run ruff format --check src tests
+uv run mypy --strict src tests
+uv run pytest tests/test_output_contracts.py
+```

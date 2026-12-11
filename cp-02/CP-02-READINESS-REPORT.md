@@ -1,49 +1,56 @@
-# CP-02 Implementation Readiness Report
+# CP-02 Implementation Readiness Report (Reconciled)
 
-* **Checkpoint:** `CP-02` — Implementation Readiness & Specification Finalization
-* **Date:** 2026-12-08
-* **Author:** Implementation Specification Engineer & Technical Planning Builder
-* **Status:** `READY FOR OWNER APPROVAL` (Implementation NOT started)
+* **Checkpoint:** `CP-02` — Implementation Readiness & Specification Closure
+* **Date:** 2026-12-10
+* **Repository:** `https://github.com/alspaca1816/Fragua` (`main` @ reference snapshot `cbb1caead62b707f47395f2d9fbf0d0ce9b50be3` `[OWNER-CONFIRMED]`)
+* **Readiness Status:** **`READY FOR OWNER REVIEW`** *(Implementation of `CP-03` / `TC-001` is **NOT** authorized until the project owner approves `CP-02` and ratifies pending decisions.)*
 
 ---
 
 ## 1. Executive Summary
-This report documents the readiness evaluation for handing the **CLIForge `v0.1`** specification package to the autonomous implementation agent (**Kimi K3.1 Pro** operating via OpenCode Agent with the LLMTR NVIDIA provider).
+All specification, traceability, shared-file ownership, compatibility verification, and governance discrepancies (`F-06`–`F-13` and `OBS-01`–`OBS-03`) have been reconciled across `AGENTS.md`, `docs/*`, `cp-02/*`, and `task-cards/TC-001`–`TC-009` while preserving the owner-corrected `Proposed` status of `adr/ADR-0001`–`ADR-0010`, `docs/CLI_PROTOCOL.md`, and the five golden JSON fixtures in `tests/fixtures/`.
 
-* **Readiness Determination:** **`READY FOR OWNER APPROVAL`**
-* **Scope Integrity:** Zero source code, build artifacts, or runtime dependencies were created or modified during `CP-02`. All `CP-1` architectural artifacts (`ARCHITECTURE.md`, `CLI_PROTOCOL.md`, `COMPATIBILITY.md`, `ACCEPTANCE_CRITERIA.md`, `ADR-0001`–`ADR-0010`) remain intact.
-* **Traceability Completeness:** All `15` requirements (`FR-001`..`FR-008`, `NFR-001`..`NFR-002`, `CMP-001`, `SEC-001`, `PKG-001`, `DOC-001`) map cleanly to `9` atomic Task Cards (`TC-001`–`TC-009`), `45` binary acceptance criteria, and `15` mandatory validation areas across an acyclic 8-batch execution DAG.
-* **Open Owner Governance Items:** Four `[PROPOSED]` decisions (`OD-01`–`OD-04`) and one `[UNVERIFIED]` live environment check (`ENV-01`, scheduled as Step 1 of `TC-001`) are explicitly registered in `CLIForge/cp-02/RISK-AND-DECISION-REGISTER.md` (`D7`).
-
----
-
-## 2. Authoritative Input Reconciliation & Evidence Classification
-
-| Input Source | Priority Rank | Classification | Reconciliation Finding |
-|---|---|---|---|
-| Owner CP-1 & CP-02 Governance Rules | 1 | `[APPROVED]` | Enforces strict checkpoint gating (`CP-0`..`CP-6`), no custom CLI parser, no global monkey-patching, no plugin system, and no unauthorized PyPI publication. |
-| Approved `CP-1` Architecture & Protocol (`ARCHITECTURE.md`, `CLI_PROTOCOL.md`, `ACCEPTANCE_CRITERIA.md`) | 2 | `[APPROVED]` | Defines `src/cliforge/` module boundaries, 8-state stream TTY matrix, `cliforge.result.v1` / `cliforge.error.v1` / `cliforge.discovery.v1` schemas, 10 wire `ErrorCode` values, 9 `ExitCode` integers, and 45 binary acceptance criteria. |
-| `CP-1` ADRs (`ADR-0001`..`ADR-0010`) & Open Owner Decisions (`OD-01`..`OD-04`) | 2 (Pending Sign-off) | `[PROPOSED]` | Technical designs resolved all 13 GLM-5.4 audit findings (`C-1`, `H-1`, `H-2`, `M-1`–`M-6`, `L-1`–`L-4`), but formal owner ratification of `OD-01`–`OD-04` and ADR status flip (`Proposed` → `Accepted`) remain required at `CP-02` exit. |
-| `CP-0` Repository Baseline | 3 | `[VERIFIED]` / `[UNVERIFIED]` | Workspace is `[VERIFIED]` greenfield (`0` pre-existing `CLIForge` source files). Local Python interpreter (`>=3.11`) and toolchain binary versions remain `[UNVERIFIED]` until `TC-001` Step 1 (`ENV-01`). |
-| GLM-5.4 Audit Report | 4 | `[APPROVED]` (Scope) | All 13 audit findings were resolved in `CP-1` and verified preserved across `D2`–`D8`. |
+* **Reconciled Project Counts:**
+  * **Requirements (`docs/REQUIREMENTS.md`):** **`14`** (`14` `[APPROVED]`, `0` orphans; unsubstantiated `DOC-001` removed per `OBS-02`).
+  * **Acceptance Criteria (`docs/ACCEPTANCE_CRITERIA.md`):** **`45`** original CP-1 criteria preserved (with `AC-PKG-03` staged across `AC-PKG-03a`/`03b`/`03c` per `F-11`).
+  * **Task Cards (`task-cards/`):** **`9`** (`TC-001` through `TC-009`; `TC-009` extended with `.github/workflows/compatibility.yml` `[PROPOSED]` per `F-06` without creating an unnecessary `TC-010`).
+  * **Dependency DAG (`docs/IMPLEMENTATION_PLAN.md`):** **`9` nodes, `9` direct edges, `34` transitive dependency pairs, `8` execution batches**, `0` cycles (`F-07`).
+  * **ADRs & Owner Decisions:** `10` ADRs (`adr/ADR-0001`–`ADR-0010`, status `Proposed` `[OWNER-CONFIRMED]`) + `4` Owner Decisions (`OD-01`–`OD-04` `[PROPOSED]`).
 
 ---
 
-## 3. Quality Gate Evaluation (`QG-01` through `QG-08`)
+## 2. Finding Closure Summary (`F-06`–`F-13` & `OBS-01`–`OBS-03`)
+* **`F-06` (Compatibility Matrix Evidence):** Resolved in `docs/COMPATIBILITY.md`, `docs/TESTING.md`, `TC-009`, and proposed `.github/workflows/compatibility.yml` (`[UNVERIFIED]` until CI runs; `OD-01` kept `[PROPOSED]`).
+* **`F-07` (DAG Edge Count):** Reconciled across `D1`, `D4`, `D6`, and `D8` to `9` nodes, `9` direct edges, `34` transitive pairs, and `8` batches.
+* **`F-08` (Shared `__init__.py` Ownership):** `TC-001` initializes `__version__` + PEP 562 `__getattr__`; `TC-002`–`TC-005` are barred from touching `__init__.py` (Batch 3 `TC-003` || `TC-004` is 100% file-disjoint); `TC-006` centralizes export assembly with serialized updates in `TC-007` and `TC-008`.
+* **`F-09` (Approved Requirements vs. Proposed Decisions):** Decoupled `[APPROVED]` requirements from `[PROPOSED]` `OD-01`–`OD-04` in `docs/REQUIREMENTS.md` and `docs/ACCEPTANCE_CRITERIA.md`.
+* **`F-10` (Phase-Aware Quality Gates):** Standardized Phase 1 (`src tests` for `TC-001`–`TC-008`) and Phase 2 (`src tests examples` for `TC-009`) across `AGENTS.md`, `docs/TESTING.md`, `D8`, and `TC-001`–`TC-009`.
+* **`F-11` (`NFR-001` Verification Staging):** Split `AC-PKG-03` into `AC-PKG-03a` (`CP-03` root import + PEP 562 check), `AC-PKG-03b` (`CP-04` per-module checks), and `AC-PKG-03c` (`CP-05` full 6-module boundary suite).
+* **`F-12` (Task Card Statuses):** Standardized `PENDING CP-02 APPROVAL` (`TC-001`) and `BLOCKED BY PREDECESSOR (PENDING CP-02 APPROVAL)` (`TC-002`–`TC-009`), and removed the duplicated `__init__.py` entry in `TC-006`.
+* **`F-13` (Clean-Venv Verification):** Unified `docs/TESTING.md` and `TC-009` on cross-platform Python `tempfile.TemporaryDirectory`.
+* **`OBS-01` (`D7` Register):** Replaced filename placeholder with the complete `cp-02/RISK-AND-DECISION-REGISTER.md`.
+* **`OBS-02` (`14` Requirements):** Removed unsubstantiated `DOC-001` and reconciled all requirement counts to `14`.
+* **`OBS-03` (`Proposed` ADRs):** Preserved owner-corrected `Proposed` status in `adr/ADR-0001`–`ADR-0010` and removed all false "approved ADR" phrasing from `D8` and dependent docs.
 
-| Gate | Verdict | Verification Evidence |
+---
+
+## 3. Quality Gate Status (`QG-01` through `QG-09`)
+
+| Gate | Status | Evidence Summary |
 |---|---|---|
-| **`QG-01` Evidence integrity** | **PASS** | Every claim in `D1`–`D8` carries an explicit evidence tag (`[VERIFIED]`, `[APPROVED]`, `[DERIVED]`, `[PROPOSED]`, `[UNVERIFIED]`). `CP-0`/`CP-1` evidence was not altered. |
-| **`QG-02` Requirement coverage** | **PASS** | `CLIForge/docs/REQUIREMENTS.md` (`D2`) maps `15 / 15` requirements to Task Cards and `45 / 45` acceptance criteria with `0` orphans and `0` unauthorized features. |
-| **`QG-03` Task Card quality** | **PASS** | `TC-001`–`TC-009` (`D3`) enforce single-responsibility scope, explicit existing vs. proposed file paths, mandatory/recommended dependencies, Given/When/Then acceptance criteria, and exact test commands. |
-| **`QG-04` Dependency integrity** | **PASS** | `CLIForge/docs/IMPLEMENTATION_PLAN.md` (`D4`) forms a cycle-free DAG (`9` nodes, `10` edges, `8` batches) with `TC-003` \|\| `TC-005` safely parallelized on disjoint files. |
-| **`QG-05` Testing readiness** | **PASS** | `CLIForge/docs/TESTING.md` (`D5`) separates `[VERIFIED]` existing commands (none) from `[PROPOSED]`/`[UNVERIFIED]` commands and covers all 15 validation domains. |
-| **`QG-06` Architectural consistency** | **PASS** | `CLIForge/cp-02/ARCHITECTURAL-CONSISTENCY-REPORT.md` (`D6`) confirms zero boundary, schema, exit-code, or import contradictions. |
-| **`QG-07` Scope and checkpoint integrity** | **PASS** | Zero code implemented; `CP-03`–`CP-06` remain gated; `BL-001`–`BL-006` remain deferred in `backlog.md`. |
-| **`QG-08` Handoff readiness** | **PASS** | `CLIForge/cp-02/KIMI-IMPLEMENTATION-HANDOFF.md` (`D8`) gives Kimi complete execution instructions without needing prior conversational context. |
+| **`QG-01` Evidence Integrity** | **PASS** | Every claim carries an explicit classification (`[REPO-VERIFIED]`, `[OWNER-CONFIRMED]`, `[APPROVED]`, `[PROPOSED]`, `[DERIVED]`, `[UNVERIFIED]`, `[DEFERRED]`); unexecuted CI and `ENV-01` remain `[UNVERIFIED]`. |
+| **`QG-02` Requirement Traceability** | **PASS** | `14 / 14` requirements mapped in `docs/REQUIREMENTS.md` (`0` orphans; `DOC-001` removed; `OD-01`–`OD-04` isolated). |
+| **`QG-03` Task Card Integrity** | **PASS** | `TC-001`–`TC-009` have unified statuses, clear scopes, disjoint/serialized ownership, staged `NFR-001` checks, and phase-aware commands. |
+| **`QG-04` DAG Integrity** | **PASS** | `9` nodes, `9` direct edges, `34` transitive pairs, `8` batches, `0` cycles, matching `D4` and `D8`. |
+| **`QG-05` Compatibility Verification** | **PASS** | `docs/COMPATIBILITY.md` separates declared vs. target vs. `[UNVERIFIED]` executed states; `TC-009` owns proposed `.github/workflows/compatibility.yml`. |
+| **`QG-06` Architectural Consistency** | **PASS** | Shared-file ownership (`__init__.py`, `typer.py`, `README.md`), PEP 562 lazy exports, core import boundaries, and protocol references align across all docs. |
+| **`QG-07` Checkpoint Integrity** | **PASS** | `CP-03`–`CP-06` remain gated; zero runtime modules, tests, or `pyproject.toml` files created. |
+| **`QG-08` Handoff Integrity** | **PASS** | `cp-02/KIMI-IMPLEMENTATION-HANDOFF.md` (`D8`) accurately reflects `Proposed` ADRs, `OD-01`–`OD-04`, `8` batches, and phase-aware gates. |
+| **`QG-09` Governance Integrity** | **PASS** | `adr/ADR-0001`–`ADR-0010` remain `Proposed` untouched; `OD-01`–`OD-04` remain `[PROPOSED]` awaiting owner decision. |
 
 ---
 
-## 4. Final Readiness Determination
-* **Status:** **`READY FOR OWNER APPROVAL`**
-* **Exit Condition:** Project owner approves `OD-01`–`OD-04`, flips `ADR-0001`–`ADR-0010` to `Accepted`, and authorizes releasing `CLIForge/cp-02/KIMI-IMPLEMENTATION-HANDOFF.md` and `TC-001` to Kimi K3.1 Pro.
+## 4. Pending Owner Actions Before `CP-03` Start
+1. Apply and commit the reconciled `CP-02` specification files (`Section D`) to `main` (without altering `adr/ADR-0001`–`ADR-0010`, `docs/CLI_PROTOCOL.md`, or `tests/fixtures/*.golden.json`).
+2. Explicitly decide `OD-01` through `OD-04` and ratify `ADR-0001` through `ADR-0010` (`Proposed` → `Accepted`).
+3. Explicitly authorize Kimi K3.1 Pro to exit `CP-02` and begin `CP-03` (`TC-001`).

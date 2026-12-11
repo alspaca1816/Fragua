@@ -1,56 +1,41 @@
 # Task Card: TC-006
 
-## Metadata
+## 1. Identification
 * **Task ID:** `TC-006`
-* **Title:** Typer Adapter (`CLIForge`) and Command Execution Wrapper
+* **Title:** Typer Adapter (`CLIForge`) and Centralized Public API Export Assembly
 * **Priority:** P0 (Blocker)
-* **Status:** Pending CP-1/CP-2 Approval
-* **Dependencies:** `TC-003`, `TC-004`, `TC-005`
-* **Related Requirements:** `FR-001`, `FR-002`, `FR-003B`, `FR-004`, `FR-005`, `FR-006`, `CMP-001`
-* **Related ADRs:** `ADR-0001`, `ADR-0002`, `ADR-0003`, `ADR-0006`, `ADR-0007`
+* **Target Checkpoint:** `CP-04` (Protocol Integration)
+* **Status:** `BLOCKED BY PREDECESSOR (PENDING CP-02 APPROVAL)` *(Requires `CP-02` owner approval and both `TC-003` and `TC-005` completion)*
 
-## 1. Objective
-Implement `src/cliforge/adapters/typer.py` providing the canonical `CLIForge` class (and convenience function `adapt_typer`) to wrap an existing `typer.Typer` application without rewriting commands or replacing Typer's argument parser, supporting dual-position global options (`--output`, `--yes`), structured output contracts, `stderr` errors, confirmations, and legacy command backward compatibility.
+## 2. Purpose
+* **Objective:** Implement `src/cliforge/adapters/typer.py` providing `CLIForge` and `adapt_typer` to wrap existing `typer.Typer` applications without rewriting commands or replacing Typer's parser, supporting global `--output` & `--yes`, output contracts, `stderr` errors, confirmations, and legacy backward compatibility, and serve as the centralized public export assembler for `src/cliforge/__init__.py` (`F-08`).
+* **Requirements Covered:** `FR-001`, `FR-002`, `FR-003A`, `FR-003B`, `FR-004`, `FR-005`, `FR-006`, `CMP-001`, `NFR-001`
+* **Related ADRs / Decisions:** `ADR-0001` (`Proposed`), `ADR-0002` (`Proposed`), `ADR-0003` (`Proposed`), `ADR-0006` (`Proposed`), `ADR-0007` (`Proposed`), `OD-02` (`[PROPOSED]` — dual-position global options), `OD-03` (`[PROPOSED]` — public Typer APIs only)
 
-## 2. Context
-Per `FR-001`, `H-1`, and `H-2`, an existing `typer.Typer` app must adopt `CLIForge` with minimal changes:
-* Existing `@app.command()` definitions remain untouched (`human_only` under `--output auto`, failing before execution with `ExitCode.UNSUPPORTED_OUTPUT = 6` if `--output json` is explicitly passed; preserving prior `stdout` bytes if a legacy command writes to `stdout` before failing).
-* `@forge.command(output_model=..., confirmation=...)` attaches `OutputContract` and/or `ConfirmationSpec` to commands while delegating all CLI parsing, type conversion, and `--help` generation to Typer.
-* Global `--output` (`auto|human|json`) and `--yes` options are injected at **both** the root callback level and each leaf command so callers can place them before or after subcommands, with leaf values overriding root values (`H-2`).
+## 3. Target Areas & File Ownership (`F-08` & `F-12` Deduplicated)
+* **Target Areas (Create / Modify):**
+  * `CLIForge/src/cliforge/adapters/typer.py` (create)
+  * `CLIForge/src/cliforge/adapters/__init__.py` (update with `CLIForge`, `adapt_typer`, `CLIForgeConfigurationError`)
+  * `CLIForge/src/cliforge/__init__.py` (single centralized update assembling all core exports from `core`, `output`, `errors`, `exit_codes`, `confirmation` plus PEP 562 lazy exports for `CLIForge`, `adapt_typer`, `CLIForgeConfigurationError`)
+  * `CLIForge/tests/test_typer_adapter.py` (create)
+  * `CLIForge/tests/test_legacy_compat.py` (create)
 
-## 3. Target Areas
-* Create `CLIForge/src/cliforge/adapters/typer.py`
-* Update `CLIForge/src/cliforge/__init__.py` (re-export `CLIForge` and `adapt_typer` **lazily** via a PEP 562 module-level `__getattr__`; do **not** add a top-level import of `cliforge.adapters.typer` or `typer`, preserving the `import cliforge` sys.modules guarantee tested by `TC-001` / `AC-PKG-03`)
-* Update `CLIForge/src/cliforge/__init__.py` (export `CLIForge`, `adapt_typer`)
-* Create `CLIForge/tests/test_typer_adapter.py` and `CLIForge/tests/test_legacy_compat.py`
-
-## 4. Constraints
-* Use canonical public name `CLIForge` (and `adapt_typer`); do **not** name the class `CLIForgeTyper` (`L-1`).
-* Do **not** import private `typer._click` internals or external `click`; use public Typer APIs (`typer.Typer`, `typer.main.get_command`, `typer.Exit`, `typer.Abort`, `typer.BadParameter`) (`C-1`).
-* Do **not** implement custom CLI argument parsing or replace Typer's parameter validation.
-* Do **not** monkey-patch `sys.stdout` or `builtins.print`.
-* Raise a clear `CLIForgeConfigurationError` if a root or leaf command already defines conflicting option names matching `config.output_option_name` or `config.yes_option_name`.
+## 4. Dependencies
+* **Predecessor Task Cards:** `TC-003` and `TC-005` (Mandatory; transitively includes `TC-001`, `TC-002`, `TC-004`).
 
 ## 5. Acceptance Criteria
-1. Wrapping an existing `typer.Typer` instance with `forge = CLIForge(app, name=..., version=...)` preserves all existing commands, nested sub-typers (`app.add_typer`), arguments, options, defaults, callbacks, and `--help` output.
-2. Global `--output` and `--yes` options work both **before** subcommands (`app --output json --yes cmd`) and **after** subcommands (`app cmd --output json --yes`), with leaf values overriding root values.
-3. Commands registered with `output_model=MyModel` validate return values, write `cliforge.result.v1` JSON to `streams.stdout` in JSON mode, and render human output in Human mode.
-4. Legacy commands without `output_model` execute normally under `--output auto`, fail before execution with `ExitCode.UNSUPPORTED_OUTPUT` (`6`) on `stderr` when `--output json` is passed, and preserve prior `stdout` bytes if they write to `stdout` before raising an exception (`H-1`).
-5. Typer usage and parameter validation errors map to `ErrorEnvelope` (`USAGE_ERROR` / `VALIDATION_ERROR`, `exit_code=2`) on `stderr` with `0` bytes on `stdout`, occurring **before** confirmation prompts.
-6. Confirmation-required commands enforce `enforce_confirmation(...)` prior to invoking the host callback.
-7. Non-reserved host `typer.Exit(code=42)` preserves exit code `42`, and reserved collision `typer.Exit(code=4)` remaps to `1` with `details={"host_exit_code": 4, "remapped_from_reserved": true}`.
-8. `src/cliforge/__init__.py` re-exports adapter symbols lazily (PEP 562): a bare `import cliforge` in a fresh subprocess leaves `typer` and `click` absent from `sys.modules`, while `from cliforge import CLIForge, adapt_typer` succeeds and resolves to the `cliforge.adapters.typer` objects.
+1. **Given** an existing `typer.Typer` app with nested `add_typer` groups and commands, **When** wrapped with `CLIForge(app)`, **Then** all existing commands and `--help` outputs work unmodified (`AC-TYPER-01`, `AC-TYPER-04`).
+2. **Given** `--output` and `--yes` before or after subcommands (`OD-02` `[PROPOSED]`), **When** invoked, **Then** both positions work and leaf values override root values (`AC-TYPER-02`).
+3. **Given** an invalid CLI argument on a confirmation-gated command, **When** invoked, **Then** it fails with `exit_code=2` before prompting (`AC-CONF-05`).
+4. **Given** a legacy `@app.command()` without `output_model`, **When** run under `--output auto`, **Then** it runs normally; under `--output json`, it exits `6` with `0` bytes on `stdout`; if it prints `"partial\n"` and then raises `RuntimeError`, `"partial\n"` stays on `stdout` while `stderr` gets `ErrorEnvelope` (`AC-OUT-07`, `AC-TYPER-03`, `AC-ERR-06`).
+5. **Given** `typer.Exit(code=42)` vs. `typer.Exit(code=4)`, **When** raised, **Then** `42` exits `42` and `4` remaps to `1` (`AC-ERR-05`, `AC-TYPER-05`).
+6. **Given** `import cliforge` vs. `from cliforge import CLIForge`, **Then** bare `import cliforge` loads neither `typer` nor `click` (`PEP 562` lazy export), while `from cliforge import CLIForge` resolves `CLIForge` cleanly (`F-08`).
 
-## 6. Tests
-* `tests/test_typer_adapter.py`:
-  * Pre-existing multi-command + nested sub-group `typer.Typer` app adopted via `CLIForge(app)`.
-  * `--help` verification on root and subcommands.
-  * Dual-position `--output` and `--yes` (root-only, leaf-only, and leaf-overrides-root precedence).
-  * Stream-injected execution across TTY and piped modes, confirmation accept/reject/missing-TTY, invalid argument failing with `2` before confirmation prompt, custom `typer.Exit(code=42)`, and reserved collision `typer.Exit(code=4)`.
-* `tests/test_legacy_compat.py`:
-  * Legacy `typer.echo()` command under `--output auto` vs. `--output json` (`exit_code=6`).
-  * Legacy command writing `"partial output\n"` to `stdout` before raising `RuntimeError("boom")` (`stdout` retains `"partial output\n"`, `stderr` receives `cliforge.error.v1` JSON, exit code `10`).
-* Execution commands:
-  ```bash
-  cd CLIForge
-  uv run ruff check src tests && uv run ruff format --check src tests && uv run mypy --strict src tests && uv run pytest tests/test_typer_adapter.py tests/test_legacy_compat.py
+## 6. Validation Commands (Phase 1 — `F-10`)
+```bash
+cd CLIForge
+uv run ruff check src tests
+uv run ruff format --check src tests
+uv run mypy --strict src tests
+uv run pytest tests/test_typer_adapter.py tests/test_legacy_compat.py
+```

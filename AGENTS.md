@@ -1,69 +1,45 @@
-# AGENTS.md — Permanent Engineering Instructions for CLIForge
+# AGENTS.md — CLIForge Engineering & Agent Governance Rules
 
-## 1. Project Identity and Purpose
-**CLIForge** (`cliforge`) is a standalone, installable Python library that adds a deterministic interoperability layer to existing CLI applications (starting with Typer) for human users, LLM agents, shell scripts, and CI/CD pipelines.
+## 1. Project Identity & Scope
+* **Project:** `CLIForge` (`cliforge` `v0.1.0`), a Python library adding deterministic JSON output contracts, stream-aware TTY negotiation, structured `stderr` error envelopes, stable numeric exit codes, pre-side-effect confirmation gating, and non-executing command discovery to existing **Typer** CLI applications.
+* **Authoritative Specification Hierarchy:**
+  1. Explicit owner decisions (`OD-01`–`OD-04` once ratified) and approved checkpoints (`CP-0`..`CP-6`).
+  2. `CLIForge/docs/ARCHITECTURE.md`, `CLIForge/docs/CLI_PROTOCOL.md`, `CLIForge/docs/ACCEPTANCE_CRITERIA.md`, `CLIForge/docs/COMPATIBILITY.md`.
+  3. `CLIForge/adr/ADR-0001-core-and-adapter-boundaries.md` through `ADR-0010-development-and-quality-toolchain.md` (currently `Proposed`; require owner ratification before `CP-03` start).
+  4. `CLIForge/docs/REQUIREMENTS.md`, `CLIForge/docs/IMPLEMENTATION_PLAN.md`, `CLIForge/docs/TESTING.md`, and `CLIForge/task-cards/TC-001` through `TC-009`.
 
-CLIForge **complements** Typer and Click; it **never** replaces their command parsers, parameter typing, argument conversion, or help generators.
+## 2. Hard Architectural Prohibitions
+1. **No Custom CLI Parser:** Never build a custom argument/option tokenizer or duplicate Typer's CLI parsing or `--help` generation.
+2. **No Global Stream Monkey-Patching:** Never overwrite `sys.stdout`, `sys.stderr`, `sys.stdin`, or `builtins.print`. Pass `StreamSet` explicitly.
+3. **Core / Adapter Boundary (`NFR-001`):** Core modules (`cliforge.core`, `cliforge.output`, `cliforge.errors`, `cliforge.exit_codes`, `cliforge.confirmation`, `cliforge.discovery`) must **never** import `typer` or standalone `click` at top level. Use structural `typing.Protocol` duck-typing (`OD-03`) and never import private `typer._click` internals.
+4. **Lazy Public Exports (`PEP 562`):** `src/cliforge/__init__.py` must use module-level `__getattr__` for adapter exports so `import cliforge` never eagerly loads `typer` or `click`.
+5. **Single-Owner / Serialized `__init__.py` Policy (`F-08`):** `TC-002`–`TC-005` must **not** modify `src/cliforge/__init__.py`. Centralized export assembly belongs to `TC-006`, with serialized additions in `TC-007` and `TC-008`.
+6. **Scope Discipline:** Do not implement `BL-001`–`BL-006` from `CLIForge/backlog.md`, add a plugin system, or publish/reserve anything on PyPI (`OD-04`).
 
-## 2. Authoritative Documentation Reading Order
-Before modifying or creating any file in `CLIForge/`, read in order:
-1. `CLIForge/AGENTS.md` (this file — permanent rules)
-2. `CLIForge/docs/ARCHITECTURE.md` (system boundaries and flows)
-3. `CLIForge/docs/CLI_PROTOCOL.md` (authoritative JSON schemas, wire error codes, and golden fixtures)
-4. `CLIForge/docs/COMPATIBILITY.md` (Python/Typer/Pydantic/OS matrix and vendored Click policy)
-5. Relevant ADRs in `CLIForge/adr/`
-6. The single assigned Task Card in `CLIForge/task-cards/TC-XXX-*.md`
+## 3. Stream, Protocol & Security Rules
+* **Stream Separation:** CLIForge-controlled failures and contract-enabled commands must write `0` bytes to `stdout` and emit structured `cliforge.error.v1` JSON to `stderr`. Legacy `human_only` commands preserve prior `stdout` output if failing mid-execution.
+* **Determinism (`NFR-002`):** Serialize JSON deterministically (`sort_keys=True`, `ensure_ascii=False`, `separators=(",", ":")`, `allow_nan=False`, single trailing LF `\n`), escaping ASCII ESC (`0x1b`) as `\u001b`, with zero random IDs or timestamps.
+* **Security (`SEC-001`):** Scrub environment secrets and Bearer/Basic tokens via `SecretRedactor`, suppress stack traces unless `debug=True`, and redact `envvar`-backed or sensitive defaults during discovery.
 
-## 3. Architectural Constraints (Non-Negotiable)
-* **No Custom Parser:** Never implement custom CLI argument parsing, option tokenization, or input parameter validation. Delegate all CLI parsing to Typer.
-* **No Global Monkey-Patching:** Never overwrite `sys.stdout`, `sys.stderr`, `sys.stdin`, or `builtins.print` globally. Always pass explicit `StreamSet` instances.
-* **No Plugin Framework:** Do not introduce dynamic entry-point discovery, global registries, or abstract factory frameworks.
-* **Core Independence & Vendored Click Rule:** Modules `cliforge.core`, `cliforge.output`, `cliforge.errors`, `cliforge.exit_codes`, `cliforge.confirmation`, and `cliforge.discovery` must **not** import `typer` or standalone `click` at module top level. Use structural duck-typing (`typing.Protocol`) in `errors.py` and `discovery.py`, and isolate public Typer API usage (`typer.main.get_command`, `typer.Exit`, `typer.Abort`, `typer.BadParameter`) inside `cliforge.adapters.typer`.
-* **Backward Compatibility:** Legacy Typer commands without a declared `OutputContract` must execute normally under `--output auto` and fail fast with `ExitCode.UNSUPPORTED_OUTPUT` (`6`) under explicit `--output json`.
+## 4. Phase-Aware Quality Gates (`F-10`)
+Quality-gate commands must target only directories that exist at the active checkpoint:
 
-## 4. Coding and Naming Conventions
-* **Layout:** `src/cliforge/` package layout with PEP 561 `py.typed` marker.
-* **Python Target:** Python `>=3.11` with full type annotations (`mypy --strict` must pass).
-* **Canonical Public Adapter Name:** Use `CLIForge` (and convenience function `adapt_typer`). Do not introduce `CLIForgeTyper`.
-* **Naming:**
-  * Modules/functions/variables: `snake_case`
-  * Classes/Enums/Pydantic models: `PascalCase`
-  * Constants/Error codes: `UPPER_SNAKE_CASE`
-  * Private helpers: leading underscore `_helper_name`
-* **Public API:** Explicitly declare `__all__` in `src/cliforge/__init__.py` and every public module.
-* **Lazy Adapter Exports (PEP 562):** `src/cliforge/__init__.py` must never import `cliforge.adapters.typer`, `typer`, or `click` at module top level. Framework-independent core symbols may be re-exported eagerly; adapter symbols (`CLIForge`, `adapt_typer`) must be re-exported **lazily** via a module-level `__getattr__` (PEP 562) that imports `cliforge.adapters.typer` only on first attribute access, so a bare `import cliforge` never loads `typer` or `click` into `sys.modules`. Permanent regression guard: `tests/test_package_foundation.py` (`TC-001`).
+* **Phase 1 — Checkpoints `CP-03`, `CP-04`, and `CP-05` (`TC-001` through `TC-008`, before `examples/` exists):**
+  ```bash
+  uv run ruff check src tests
+  uv run ruff format --check src tests
+  uv run mypy --strict src tests
+  uv run pytest --cov=cliforge --cov-report=term-missing
+  ```
 
-## 5. Stream, Output, and Error Protocol Rules
-* **Independent TTY Checks:** Never collapse `stdin`, `stdout`, and `stderr` into one boolean. Output format depends on `--output` and `stdout.isatty()`; interactive confirmation prompts depend on `--yes` and `stdin.isatty()`.
-* **Strict Stream Separation:**
-  * Machine-readable results (`cliforge.result.v1`) and discovery documents (`cliforge.discovery.v1`) write **only** to `stdout`.
-  * Interactive confirmation prompts, diagnostic logs, and structured errors (`cliforge.error.v1`) write **only** to `stderr`.
-  * For all CLIForge-controlled failures and contract-enabled commands, `stdout` must receive **0 bytes** on failure. (Legacy `human_only` commands own `stdout` directly; prior `stdout` writes before a legacy runtime failure remain intact while `stderr` receives the structured error).
-* **Deterministic JSON:** Serialize in memory as one atomic string with `sort_keys=True`, `ensure_ascii=False`, `separators=(",", ":")`, `allow_nan=False`, and a single trailing `\n` (`0x0A`). Never include timestamps, random UUIDs, or raw ANSI escape bytes in JSON output.
-* **Security & Privacy:** Never emit environment secrets, tokens, or stack traces by default (`debug=False`). Discovery must never execute command callbacks or expose `envvar`-backed or sensitive parameter defaults.
+* **Phase 2 — Checkpoint `CP-06` (`TC-009`, once `examples/task_runner_cli.py` is created):**
+  ```bash
+  uv run ruff check src tests examples
+  uv run ruff format --check src tests examples
+  uv run mypy --strict src tests examples
+  uv run pytest --cov=cliforge --cov-report=term-missing
+  ```
 
-## 6. Builder Workflow and Scope Discipline
-* Execute **one Task Card at a time** in strict dependency order (`TC-001` through `TC-009`).
-* Do **not** implement items listed in `CLIForge/backlog.md`.
-* Do **not** alter public schemas or exit codes without updating `docs/CLI_PROTOCOL.md` and the corresponding ADR.
-* Never mark a Task Card complete without running the exact quality gate commands below and recording actual execution output.
-
-## 7. Authoritative Quality Gate Commands
-Run from `CLIForge/`:
-```bash
-# Create/sync dev environment
-uv sync --dev
-
-# Lint and format check (authoritative gate)
-uv run ruff check src tests examples
-uv run ruff format --check src tests examples
-
-# Static type checking (authoritative gate)
-uv run mypy --strict src tests examples
-
-# Run test suite with coverage (authoritative gate)
-uv run pytest --cov=cliforge --cov-report=term-missing
-
-# Build sdist and wheel and validate metadata
-uv run python -m build
-uv run twine check dist/*
+## 5. Checkpoint Authorization Rule
+* Do not start `CP-03` (`TC-001`) until the project owner explicitly approves `CP-02`.
+* Pause at `CP-03` (`TC-001`), `CP-04` (`TC-007`), `CP-05` (`TC-008`), and `CP-06` (`TC-009`) to report verifiable evidence before advancing.

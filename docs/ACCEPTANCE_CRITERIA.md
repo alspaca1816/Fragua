@@ -1,76 +1,67 @@
-# CLIForge v0.1 Acceptance Criteria (`45` Binary Criteria)
+# CLIForge Acceptance Criteria Specification (`v0.1` — Reconciled)
 
-Every criterion below is binary (`PASS` / `FAIL`) and must be verified with objective test or build evidence before closing `v0.1`:
-* `AC-PKG`: `4` criteria (`AC-PKG-01`..`AC-PKG-04`)
-* `AC-CORE`: `5` criteria (`AC-CORE-01`..`AC-CORE-05`)
-* `AC-OUT`: `7` criteria (`AC-OUT-01`..`AC-OUT-07`)
-* `AC-ERR`: `6` criteria (`AC-ERR-01`..`AC-ERR-06`)
-* `AC-CONF`: `5` criteria (`AC-CONF-01`..`AC-CONF-05`)
-* `AC-DISC`: `5` criteria (`AC-DISC-01`..`AC-DISC-05`)
-* `AC-TYPER`: `5` criteria (`AC-TYPER-01`..`AC-TYPER-05`)
-* `AC-TEST`: `4` criteria (`AC-TEST-01`..`AC-TEST-04`)
-* `AC-DIST`: `4` criteria (`AC-DIST-01`..`AC-DIST-04`)
-* **Total:** **`45` criteria**
+*(Preserves all `45` original CP-1 acceptance criteria while staging `AC-PKG-03` across `CP-03`–`CP-05` per `F-11` and marking `OD-01`–`OD-04` contingent clauses `[PROPOSED]` per `F-09`.)*
 
-## 1. Package-Level Acceptance (`AC-PKG`, `4` Criteria)
-* **`AC-PKG-01`:** `pyproject.toml` uses `src/cliforge/` layout, `hatchling` build backend, `requires-python = ">=3.11"`, `pydantic>=2.5.3,<3.0.0`, and `typer>=0.29.2,<1.0.0` (with no standalone `click` dependency).
-* **`AC-PKG-02`:** `import cliforge` succeeds from an installed wheel outside the source repository and exposes `__version__ == "0.1.0"` and `__all__`.
-* **`AC-PKG-03`:** Importing the top-level `cliforge` package **and** the core modules `cliforge.core`, `cliforge.output`, `cliforge.errors`, `cliforge.exit_codes`, `cliforge.confirmation`, and `cliforge.discovery` in a clean Python process does not load `typer` or `click` into `sys.modules`; adapter symbols (`CLIForge`, `adapt_typer`) are re-exported lazily via a PEP 562 module-level `__getattr__`, so `typer` loads only when an adapter attribute is first accessed.
-* **`AC-PKG-04`:** Authoritative quality gates `ruff check src tests examples`, `ruff format --check src tests examples`, and `mypy --strict src tests examples` exit with code `0`.
+## 1. Package Foundation & Import Boundaries (`AC-PKG-01` through `AC-PKG-04`)
+* **`AC-PKG-01` (`[APPROVED]` / `CMP-001`, `PKG-001`):** `pyproject.toml` defines `name = "cliforge"`, `requires-python = ">=3.11"`, `build-backend = "hatchling.build"`, runtime dependencies restricted to `pydantic>=2.5.3,<3.0.0` and `typer>=0.29.2,<1.0.0` (no standalone `click` under `OD-03` `[PROPOSED]`), and no `[project.scripts]` executable entrypoint (`TC-001`).
+* **`AC-PKG-02` (`[APPROVED]` / `PKG-001`):** `import cliforge` succeeds in a clean environment outside the repository and exposes `cliforge.__version__ == "0.1.0"` and `cliforge.__all__` (`TC-001`, `TC-009`).
+* **`AC-PKG-03` — Staged Core Independence (`[APPROVED]` / `NFR-001`, `OD-03` `[PROPOSED]` — `F-11`):**
+  * **`AC-PKG-03a` (`CP-03` / `TC-001`):** Importing `cliforge` at the package root and inspecting its PEP 562 `__getattr__` lazy-export registry loads neither `typer` nor `click` in `sys.modules` (`tests/test_package_foundation.py`).
+  * **`AC-PKG-03b` (`CP-04` / `TC-002`, `TC-003`, `TC-004`, `TC-005`, `TC-007`):** Each core module (`core`, `output`, `exit_codes`, `errors`, `confirmation`, `discovery`) verifies in its module unit test that importing it in a clean subprocess loads neither `typer` nor `click`.
+  * **`AC-PKG-03c` (`CP-05` / `TC-008`):** The comprehensive automated architecture-boundary regression suite (`tests/test_architecture_boundaries.py`) verifies all `6` completed core modules simultaneously via AST and subprocess import checks.
+* **`AC-PKG-04` (`[APPROVED]` / `PKG-001`):** Phase-appropriate quality gates (`ruff check`, `ruff format --check`, `mypy --strict`, `pytest --cov=cliforge`) pass with exit code `0` (`src tests` in `CP-03`–`CP-05`; `src tests examples` in `CP-06`).
 
-## 2. Core Behavior Acceptance (`AC-CORE`, `5` Criteria)
-* **`AC-CORE-01`:** `StreamSet` accepts injectable `stdin`, `stdout`, and `stderr` objects and evaluates `.isatty()` independently on each stream.
-* **`AC-CORE-02`:** Under `OutputMode.AUTO`, `stdout.isatty() == True` resolves to `ResolvedFormat.HUMAN`, and `stdout.isatty() == False` resolves to `ResolvedFormat.JSON`, across all 4 `stdin`/`stderr` TTY combinations.
-* **`AC-CORE-03`:** `OutputMode.JSON` always resolves to `ResolvedFormat.JSON` even when `stdout.isatty() == True`.
-* **`AC-CORE-04`:** `OutputMode.HUMAN` always resolves to `ResolvedFormat.HUMAN` even when `stdout.isatty() == False`.
-* **`AC-CORE-05`:** Closed or mock streams lacking `.isatty()` safely evaluate `is_stream_tty(stream)` to `False` without raising `AttributeError`, `ValueError`, or `OSError`.
+## 2. Core Streams & TTY Negotiation (`AC-CORE-01` through `AC-CORE-05` — `TC-002`)
+* **`AC-CORE-01` (`[APPROVED]`):** Under `OutputMode.AUTO`, `stdout.isatty() == True` resolves to `ResolvedFormat.HUMAN` across all `(stdin_tty, stderr_tty)` states.
+* **`AC-CORE-02` (`[APPROVED]`):** Under `OutputMode.AUTO`, `stdout.isatty() == False` resolves to `ResolvedFormat.JSON` across all `(stdin_tty, stderr_tty)` states.
+* **`AC-CORE-03` (`[APPROVED]`):** `OutputMode.JSON` forces `ResolvedFormat.JSON` even when `stdout.isatty() == True`.
+* **`AC-CORE-04` (`[APPROVED]`):** `OutputMode.HUMAN` forces `ResolvedFormat.HUMAN` even when `stdout.isatty() == False`.
+* **`AC-CORE-05` (`[APPROVED]`):** `is_stream_tty()` safely returns `False` on closed streams or custom stream objects lacking `.isatty()`.
 
-## 3. Output Acceptance (`AC-OUT`, `7` Criteria)
-* **`AC-OUT-01`:** Commands with an `OutputContract` validate returned `BaseModel` or `dict` values against the declared Pydantic v2 model and emit `cliforge.result.v1` JSON to `stdout` terminated by a single LF (`\n`).
-* **`AC-OUT-02`:** Serializing identical model instances 100 times produces byte-for-byte identical UTF-8 output (`sort_keys=True`, `separators=(",", ":")`).
-* **`AC-OUT-03`:** `Decimal`, `datetime`, `UUID`, `Enum`, `None` optional fields, and nested `BaseModel` instances serialize cleanly without precision loss or `TypeError`.
-* **`AC-OUT-04`:** JSON output on `stdout` contains zero raw ASCII ESC bytes (`\x1b`); any ESC characters inside string field values are escaped as `\u001b`.
-* **`AC-OUT-05`:** Returning invalid model data writes `0` bytes to `stdout`, writes `cliforge.error.v1` (`code="OUTPUT_VALIDATION_ERROR"`) to `stderr`, and exits with code `5`; returning non-serializable values (`float("nan")`) writes `0` bytes to `stdout`, writes `cliforge.error.v1` (`code="OUTPUT_SERIALIZATION_ERROR"`) to `stderr`, and exits with code `5`.
-* **`AC-OUT-06`:** Under `ResolvedFormat.HUMAN`, contract-enabled commands render readable human output to `stdout` without JSON envelope boilerplate.
-* **`AC-OUT-07`:** Legacy commands without an `OutputContract` execute their original print/echo logic under `OutputMode.AUTO` regardless of `stdout` TTY state.
+## 3. Output Contracts & Serialization (`AC-OUT-01` through `AC-OUT-07` — `TC-003`, `TC-006`)
+* **`AC-OUT-01` (`[APPROVED]`):** Valid Pydantic v2 `BaseModel` results serialize to canonical `cliforge.result.v1` JSON (`sort_keys=True`, `separators=(",", ":")`, `allow_nan=False`, trailing LF `\n`) matching Golden Fixture 1 byte-for-byte.
+* **`AC-OUT-02` (`[APPROVED]`):** Repeated serialization of identical model data produces byte-for-byte identical JSON (`NFR-002`).
+* **`AC-OUT-03` (`[APPROVED]`):** `Decimal`, UTC `datetime`, `UUID`, `Enum`, `None` optionals, and nested `BaseModel` fields serialize deterministically without error.
+* **`AC-OUT-04` (`[APPROVED]`):** ASCII ESC bytes (`0x1b`) in string fields are escaped as `\u001b` in JSON output (`0` raw `0x1b` bytes on `stdout`).
+* **`AC-OUT-05` (`[APPROVED]`):** Invalid return data or non-finite floats (`NaN`/`Inf`) write `0` bytes to `stdout` and fail with `ExitCode.OUTPUT_ERROR` (`5`).
+* **`AC-OUT-06` (`[APPROVED]`):** Under `ResolvedFormat.HUMAN`, custom `human_renderer` or default key-value rendering writes human text (not JSON envelope) to `stdout`.
+* **`AC-OUT-07` (`[APPROVED]`):** Legacy commands without `output_model` fail before execution with `ExitCode.UNSUPPORTED_OUTPUT` (`6`) and `0` bytes on `stdout` when `--output json` is explicitly passed.
 
-## 4. Error & Exit-Code Acceptance (`AC-ERR`, `6` Criteria)
-* **`AC-ERR-01`:** All CLIForge-controlled pre/post-execution failures and contract-enabled command runtime failures leave `stdout` strictly empty (`0` bytes).
-* **`AC-ERR-02`:** Under `ResolvedFormat.JSON` (or explicit `--output json`), failures write valid `cliforge.error.v1` JSON to `stderr` matching `CLI_PROTOCOL.md` §3.
-* **`AC-ERR-03`:** Environment variables whose **names** match the authoritative sensitive-pattern registry (`*KEY*`, `*SECRET*`, `*TOKEN*`, `*PASSWORD*`, `*PASSWD*`, `*CREDENTIAL*`, `*AUTH*`, `*PRIVATE*`, `*DSN*`) and whose **values** have length `>= 6`, plus `Bearer`/`Basic` authorization header values, are replaced with `"[REDACTED]"` in error messages and details (authoritative registry: `ADR-0005` Decision 3; identical in `ARCHITECTURE.md` §9 and `TC-004` §4), and stack traces are omitted when `debug=False`.
-* **`AC-ERR-04`:** Numeric exit codes match the `ExitCode` registry (`0` success, `1` command error, `2` usage/validation error, `3` user cancelled, `4` confirmation required, `5` output error, `6` unsupported output, `10` internal error, `130` interrupted).
-* **`AC-ERR-05`:** Host commands raising `typer.Exit(code=42)` preserve exit code `42` while emitting `ErrorEnvelope` (`code="COMMAND_ERROR"`, `exit_code=42`, `details={"host_exit_code": 42}`) on `stderr`.
-* **`AC-ERR-06`:** When a legacy `human_only` command writes output to `stdout` and subsequently raises an exception or `typer.Exit(code=1)`, prior `stdout` bytes remain intact while `stderr` receives the structured `cliforge.error.v1` envelope (or human error message).
+## 4. Structured Errors & Exit Codes (`AC-ERR-01` through `AC-ERR-06` — `TC-004`, `TC-006`)
+* **`AC-ERR-01` (`[APPROVED]`):** All CLIForge-controlled failures write `0` bytes to `stdout` and emit structured `cliforge.error.v1` JSON to `stderr`.
+* **`AC-ERR-02` (`[APPROVED]`):** Serialized error envelopes match Golden Fixtures 2A, 2B, and 2C byte-for-byte.
+* **`AC-ERR-03` (`[APPROVED]`):** Environment secrets and tokens are scrubbed with `"[REDACTED]"`, and stack traces are omitted unless `debug=True`.
+* **`AC-ERR-04` (`[APPROVED]`):** Numeric `ExitCode` values (`0, 1, 2, 3, 4, 5, 6, 10, 130`) and wire `ErrorCode` values match `docs/CLI_PROTOCOL.md` and `ADR-0006` (`Proposed`).
+* **`AC-ERR-05` (`[APPROVED]`):** Non-reserved host exit codes (`typer.Exit(code=42)`) are preserved, while reserved exit-code collisions (`{2, 3, 4, 5, 6, 10, 130}`) remap to `ExitCode.COMMAND_ERROR` (`1`) with `details.host_exit_code`.
+* **`AC-ERR-06` (`[APPROVED]`):** If a legacy `human_only` command writes to `stdout` and then raises an exception mid-execution, prior `stdout` bytes remain intact while `stderr` receives `ErrorEnvelope`.
 
-## 5. Confirmation Acceptance (`AC-CONF`, `5` Criteria)
-* **`AC-CONF-01`:** Commands with `ConfirmationSpec` prompt on `stderr` and read `stdin` when `stdin.isatty() == True` and `--yes` is not passed; `stdout` receives zero prompt bytes.
-* **`AC-CONF-02`:** Answering `"y"` or `"yes"` (case-insensitive) proceeds to execute the command callback; answering `"n"`, `""`, or EOF aborts before the callback runs and exits with code `3` (`USER_CANCELLED`).
-* **`AC-CONF-03`:** When `stdin.isatty() == False` and `--yes` is omitted, execution aborts before the callback runs with `CONFIRMATION_REQUIRED` on `stderr` and exit code `4`.
-* **`AC-CONF-04`:** When `--yes` is passed (in either root or leaf position), confirmation-required commands proceed without prompting even when `stdin.isatty() == False`.
-* **`AC-CONF-05`:** Invalid CLI parameters fail with exit code `2` (`USAGE_ERROR` or `VALIDATION_ERROR`) **before** any confirmation prompt is displayed or checked.
+## 5. Confirmation Protocol (`AC-CONF-01` through `AC-CONF-05` — `TC-005`, `TC-006`)
+* **`AC-CONF-01` (`[APPROVED]`):** Interactive confirmation prompts write exclusively to `stderr` and read from `stdin` without polluting `stdout`.
+* **`AC-CONF-02` (`[APPROVED]`):** Interactive `"y"`/`"yes"` proceeds; `"n"`, empty input, or EOF aborts with `ExitCode.USER_CANCELLED` (`3`).
+* **`AC-CONF-03` (`[APPROVED]`):** Non-interactive execution (`stdin` not TTY) without `--yes` fails before side effects with `ExitCode.CONFIRMATION_REQUIRED` (`4`) (Golden Fixture 2A).
+* **`AC-CONF-04` (`[APPROVED]`):** Passing `--yes` bypasses interactive prompting in both TTY and non-TTY sessions *(dual-position placement contingent on `OD-02` `[PROPOSED]`)*.
+* **`AC-CONF-05` (`[APPROVED]`):** CLI argument/option validation errors fail with `ExitCode.USAGE_ERROR` (`2`) before confirmation prompting runs.
 
-## 6. Discovery Acceptance (`AC-DISC`, `5` Criteria)
-* **`AC-DISC-01`:** Passing `--cliforge-discover` writes valid `cliforge.discovery.v1` JSON to `stdout` and exits `0` without executing any command callback, regardless of `--output auto|human|json`.
-* **`AC-DISC-02`:** Nested command groups, leaf commands (sorted by `path`), `global_options` (sorted by `name`), arguments, options, types, choice options, `requires_confirmation`, `supports_json`, and `output_contract.json_schema` appear deterministically.
-* **`AC-DISC-03`:** Parameters backed by `envvar` or sensitive names have `default: null` and `default_redacted: true`.
-* **`AC-DISC-04`:** Commands marked `hidden=True` in Typer are excluded from default discovery output.
-* **`AC-DISC-05`:** Repeated discovery calls on the same application produce byte-for-byte identical JSON.
+## 6. Typer Adapter (`AC-TYPER-01` through `AC-TYPER-05` — `TC-006`)
+* **`AC-TYPER-01` (`[APPROVED]`):** Wrapping an existing `typer.Typer` app preserves existing commands, nested `add_typer` groups, and `--help` output.
+* **`AC-TYPER-02` (`[APPROVED]` / `OD-02` `[PROPOSED]`):** Global CLIForge options (`--output`, `--yes`) work in root and leaf positions with leaf-overrides-root precedence.
+* **`AC-TYPER-03` (`[APPROVED]`):** Legacy commands without `output_model` execute identically under `--output auto`.
+* **`AC-TYPER-04` (`[APPROVED]`):** Contract-enabled commands and legacy commands coexist in the same `CLIForge`-wrapped Typer application.
+* **`AC-TYPER-05` (`[APPROVED]`):** Host `typer.Exit` collisions remap deterministically per `AC-ERR-05`.
 
-## 7. Typer Integration Acceptance (`AC-TYPER`, `5` Criteria)
-* **`AC-TYPER-01`:** Wrapping an existing `typer.Typer` app with `CLIForge(app)` preserves existing command names, subcommand hierarchy, parameter types, Typer Pydantic validation, and `--help` output.
-* **`AC-TYPER-02`:** Global `--output` and `--yes` options work both **before** subcommands (`app --output json --yes cmd`) and **after** subcommands (`app cmd --output json --yes`), with leaf values overriding root values.
-* **`AC-TYPER-03`:** Passing `--output json` to a legacy `human_only` command fails before callback execution with exit code `6` (`UNSUPPORTED_OUTPUT_FORMAT`).
-* **`AC-TYPER-04`:** Existing `@app.command()` decorators continue to work side-by-side with `@forge.command(...)`.
-* **`AC-TYPER-05`:** When a wrapped Typer command raises `typer.Exit(code=R)` colliding with CLIForge's reserved exit codes `{2, 3, 4, 5, 6, 10, 130}`, CLIForge deterministically remaps the exit code to `1` (`COMMAND_ERROR`) with `details={"host_exit_code": R, "remapped_from_reserved": true}`.
+## 7. Non-Executing Command Discovery (`AC-DISC-01` through `AC-DISC-05` — `TC-007`)
+* **`AC-DISC-01` (`[APPROVED]`):** `--cliforge-discover` emits canonical `cliforge.discovery.v1` JSON to `stdout` with `exit_code=0` and `0` command callback executions, even when `--output human` is specified *(flag placement contingent on `OD-02` `[PROPOSED]`)*.
+* **`AC-DISC-02` (`[APPROVED]`):** Discovery output for the reference `svc-ctl` app matches Golden Fixture 3 byte-for-byte.
+* **`AC-DISC-03` (`[APPROVED]`):** `envvar`-backed, sensitive-named, or non-JSON-serializable defaults emit `default: null, default_redacted: true`.
+* **`AC-DISC-04` (`[APPROVED]`):** `hidden=True` commands are omitted by default unless `include_hidden=True`.
+* **`AC-DISC-05` (`[APPROVED]`):** `commands[]` (sorted by `path`) and `global_options[]` (sorted by `name`) produce byte-for-byte deterministic JSON across repeated runs.
 
-## 8. Testing Acceptance (`AC-TEST`, `4` Criteria)
-* **`AC-TEST-01`:** `cliforge.testing.StreamHarness` allows simulating arbitrary `stdin`/`stdout`/`stderr` TTY states in unit tests.
-* **`AC-TEST-02`:** Hypothesis property tests verify JSON determinism, secret redaction, and exit-code invariants across generated inputs.
-* **`AC-TEST-03`:** Real `subprocess.run` tests verify OS-level `stdout` bytes, `stderr` bytes, and process exit codes (`0, 1, 2, 3, 4, 5, 6`).
-* **`AC-TEST-04`:** All 5 golden JSON fixtures in `tests/fixtures/` match protocol outputs byte-for-byte.
-
-## 9. Distribution Acceptance (`AC-DIST`, `4` Criteria)
-* **`AC-DIST-01`:** `python -m build` produces `dist/cliforge-0.1.0.tar.gz` and `dist/cliforge-0.1.0-py3-none-any.whl`.
-* **`AC-DIST-02`:** `twine check dist/*` passes with zero warnings or errors.
-* **`AC-DIST-03`:** Installing the wheel into a fresh virtual environment outside the repo allows running the reference Typer integration example end-to-end.
-* **`AC-DIST-04`:** `py.typed` is included inside the built wheel distribution.
+## 8. Testing & Distribution (`AC-TEST-01`..`04` & `AC-DIST-01`..`04` — `TC-008`, `TC-009`)
+* **`AC-TEST-01` (`[APPROVED]`):** `StreamHarness` and assertion helpers validate result/error/discovery envelopes and stream separation.
+* **`AC-TEST-02` (`[APPROVED]`):** Hypothesis property tests verify JSON determinism, secret redaction, and 8-state TTY invariants.
+* **`AC-TEST-03` (`[APPROVED]`):** Real OS `subprocess` tests verify piped `stdout`/`stderr`, LF line endings, `BrokenPipeError`, and process exit codes.
+* **`AC-TEST-04` (`[APPROVED]`):** All `5` golden JSON fixtures in `tests/fixtures/` pass byte-for-byte assertions.
+* **`AC-DIST-01` (`[APPROVED]` / `OD-04` `[PROPOSED]`):** `python -m build` produces valid `sdist` and `wheel` artifacts locally without uploading to PyPI.
+* **`AC-DIST-02` (`[APPROVED]`):** `twine check dist/*` exits `0` with zero warnings or errors.
+* **`AC-DIST-03` (`[APPROVED]`):** `examples/task_runner_cli.py` and `README.md` demonstrate legacy adoption, Pydantic output contracts, confirmations, structured errors, and discovery, and run cleanly in an isolated virtual environment outside the repo.
+* **`AC-DIST-04` (`[APPROVED]`):** Built wheel includes `cliforge/py.typed` and excludes `tests/` and `examples/`.

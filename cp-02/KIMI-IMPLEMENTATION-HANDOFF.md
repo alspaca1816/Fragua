@@ -1,55 +1,73 @@
-# Kimi K3.1 Pro — CLIForge v0.1 Implementation Handoff Guide
+# Kimi K3.1 Pro — CLIForge v0.1 Implementation Handoff Specification (`D8` — Reconciled)
 
-* **Target Builder:** Kimi K3.1 Pro (OpenCode Agent / LLMTR NVIDIA Provider)
-* **Prerequisite Gate:** **DO NOT START IMPLEMENTATION** until the project owner explicitly confirms `CP-02` approval (`OD-01`–`OD-04` ratified and `ADR-0001`–`ADR-0010` marked `Accepted`).
-
----
-
-## 1. Mission and Architectural Boundaries
-You are implementing **CLIForge (`cliforge` `v0.1.0`)**, a standalone Python library that adds deterministic JSON output contracts, per-stream TTY negotiation, structured `stderr` error envelopes, stable numeric exit codes, pre-side-effect confirmation gating, and non-executing command discovery to existing **Typer (`>=0.29.2,<1.0.0`)** CLI applications.
-
-### Non-Negotiable Architectural Prohibitions
-1. **No Custom CLI Parser:** Never write argument/option tokenizers or duplicate Typer's parameter validation.
-2. **No Global Monkey-Patching:** Never overwrite `sys.stdout`, `sys.stderr`, `sys.stdin`, or `builtins.print`. Always pass `StreamSet`.
-3. **Core Independence & Vendored Click Rule:** `cliforge.core`, `cliforge.output`, `cliforge.errors`, `cliforge.exit_codes`, `cliforge.confirmation`, and `cliforge.discovery` must **never** import `typer` or standalone `click` at top level. Use structural duck-typing protocols (`typing.Protocol`) in `errors.py` and `discovery.py`. Do **not** import private `typer._click` internals anywhere.
-4. **No Plugin Registry:** Do not create dynamic entry-point loaders or abstract factory frameworks.
-5. **No Backlog Scope:** Do not implement `BL-001`–`BL-006` from `CLIForge/backlog.md`.
-6. **No PyPI Publishing:** Do not upload or reserve packages on PyPI (`OD-04`).
+* **Target Builder:** Kimi K3.1 Pro (OpenCode / LLMTR NVIDIA Provider)
+* **Authorization Gate (`HARD STOP`):** **DO NOT START IMPLEMENTATION (`CP-03` / `TC-001`)** until the project owner explicitly confirms:
+  1. `CP-02` specification closure is approved and committed on `main`.
+  2. Owner Decisions `OD-01` through `OD-04` are ratified by the project owner.
+  3. `adr/ADR-0001-core-and-adapter-boundaries.md` through `adr/ADR-0010-development-and-quality-toolchain.md` (currently **`Proposed`**, **NOT** `Accepted`) are ratified by the project owner.
 
 ---
 
-## 2. Authoritative Specification Map
-Read these documents in order before writing code:
-1. `CLIForge/AGENTS.md` — Permanent coding, stream, security, and quality gate rules.
-2. `CLIForge/docs/ARCHITECTURE.md` — Component responsibilities, 8-state TTY matrix, and flow diagrams.
-3. `CLIForge/docs/CLI_PROTOCOL.md` — Exact wire JSON schemas (`cliforge.result.v1`, `cliforge.error.v1`, `cliforge.discovery.v1`), authoritative `ErrorCode` table, and 5 golden fixtures.
-4. `CLIForge/docs/COMPATIBILITY.md` — Python `>=3.11`, Pydantic `>=2.5.3,<3.0.0`, Typer `>=0.29.2,<1.0.0`, and OS support matrix.
-5. `CLIForge/adr/ADR-0001` through `ADR-0010` — Approved architectural decisions.
-6. `CLIForge/docs/TESTING.md` — 15 validation areas and clean-venv packaging test procedure.
-7. `CLIForge/task-cards/TC-001` through `TC-009` — Individual Task Cards.
+## 1. Mission & Non-Negotiable Architectural Rules
+You are implementing **CLIForge (`cliforge` `v0.1.0`)**, a standalone Python library (`requires-python = ">=3.11"`) that wraps existing **Typer (`>=0.29.2,<1.0.0`)** CLI applications with:
+1. **Per-stream TTY negotiation** (`StreamSet`: independent `stdin`, `stdout`, `stderr` TTY checks; `--output auto|human|json`).
+2. **Pydantic v2 (`>=2.5.3,<3.0.0`) output contracts** emitting atomic, byte-for-byte deterministic `cliforge.result.v1` UTF-8 JSON (`sort_keys=True`, `separators=(",", ":")`, `allow_nan=False`, single trailing LF `\n`, ASCII ESC `0x1b` escaped as `\u001b`, clean `BrokenPipeError` handling).
+3. **Legacy command backward compatibility** (`human_only` commands run unmodified under `--output auto`, and fail before execution with `ExitCode.UNSUPPORTED_OUTPUT = 6` under `--output json`).
+4. **Structured `stderr` error envelopes (`cliforge.error.v1`)** with `0` bytes on `stdout` for all CLIForge-controlled failures, secret redaction (`SecretRedactor`), default traceback suppression (`debug=False`), and deterministic `ExitCode` registry (`0, 1, 2, 3, 4, 5, 6, 10, 130`) remapping colliding host `typer.Exit(code=R)` codes (`R in {2,3,4,5,6,10,130}`) to `1`.
+5. **Pre-side-effect confirmation gating (`ConfirmationSpec`)** evaluated after Typer parameter validation (`exit_code=2`), prompting via `stderr`/`stdin` in interactive sessions, bypassing via `--yes`, and failing with `ExitCode.CONFIRMATION_REQUIRED = 4` in non-interactive runs without `--yes`.
+6. **Non-executing command discovery (`cliforge.discovery.v1` via `--cliforge-discover`)** emitting deterministic sorted JSON command trees, `global_options`, parameter metadata, redacted secret defaults, and Pydantic v2 JSON Schemas with `0` callback runs.
+
+### Mandatory Prohibitions
+* **No Custom CLI Parser:** Delegate all CLI parsing and `--help` output to Typer.
+* **No Global Monkey-Patching:** Never overwrite `sys.stdout`, `sys.stderr`, `sys.stdin`, or `builtins.print`.
+* **Core Independence & Lazy PEP 562 Exports (`NFR-001`):** Core modules (`core`, `output`, `errors`, `exit_codes`, `confirmation`, `discovery`) must never import `typer` or standalone `click` at top level, and `src/cliforge/__init__.py` must use module-level `__getattr__` for adapter exports so `import cliforge` never eagerly loads `typer` or `click`. Never import private `typer._click` internals (`OD-03`).
+* **Serialized `src/cliforge/__init__.py` Ownership (`F-08`):** `TC-002`, `TC-003`, `TC-004`, and `TC-005` must **never** modify `src/cliforge/__init__.py`. Centralized export assembly occurs in `TC-006`, followed by serialized additions in `TC-007` and `TC-008`.
+* **No Backlog or PyPI Actions:** Do not implement `BL-001`–`BL-006` (`backlog.md`) or publish/reserve packages on PyPI (`OD-04`).
 
 ---
 
-## 3. Mandatory Execution Sequence and Checkpoints
-
-Execute strictly in batch order:
-* **Batch 1 (`CP-03` Gate):** `TC-001` (Complete live `CP-0` runtime version check + package foundation + `build`/`twine` smoke check). **Stop and report `CP-03` evidence before Batch 2.**
-* **Batch 2:** `TC-002` (`src/cliforge/core.py` — `StreamSet`, 8-state TTY resolution, `ExecutionConfig`).
-* **Batch 3:** `TC-004` (`src/cliforge/exit_codes.py` & `src/cliforge/errors.py` — `ExitCode`, wire `ErrorCode`, `ErrorEnvelope`, `SecretRedactor`, duck-typed exception mapping + reserved collision remapping).
-* **Batch 4 (Parallelizable — Disjoint Files):**
-  * `TC-003` (`src/cliforge/output.py` — `OutputContract`, Pydantic validation, atomic canonical JSON, `HumanRenderer`, `BrokenPipeError` guard).
-  * `TC-005` (`src/cliforge/confirmation.py` — `ConfirmationSpec`, `--yes` semantics, `stderr`/`stdin` prompts).
-* **Batch 5:** `TC-006` (`src/cliforge/adapters/typer.py` — `CLIForge` / `adapt_typer`, dual-position `--output` & `--yes`, legacy `human_only` pass-through).
-* **Batch 6 (`CP-04` Gate):** `TC-007` (`src/cliforge/discovery.py` — non-executing `cliforge.discovery.v1` + `--cliforge-discover`). **Verify all 5 golden fixtures at `CP-04`.**
-* **Batch 7 (`CP-05` Gate):** `TC-008` (`src/cliforge/testing.py`, golden fixtures, Hypothesis property tests, real `subprocess` tests). **Verify all 45 acceptance criteria in `ACCEPTANCE_CRITERIA.md`.**
-* **Batch 8 (`CP-06` Gate):** `TC-009` (`examples/task_runner_cli.py`, `README.md`, `sdist` + `wheel` build, `twine check`, and clean-venv wheel installation outside `CLIForge/`).
+## 2. Authoritative Repository Reading Order
+Read these repository files in order before executing `TC-001`:
+1. `CLIForge/AGENTS.md` — Coding, stream, security, and phase-aware quality-gate rules.
+2. `CLIForge/docs/ARCHITECTURE.md` — System architecture, 8-state TTY matrix, and component boundaries (`[APPROVED]`).
+3. `CLIForge/docs/CLI_PROTOCOL.md` — Normative wire JSON schemas (`cliforge.result.v1`, `cliforge.error.v1`, `cliforge.discovery.v1`), `ErrorCode`-to-`ExitCode` table, and 5 golden fixtures (`[APPROVED]`).
+4. `CLIForge/docs/COMPATIBILITY.md` — Declared compatibility, intended CI matrix (`[PROPOSED]`), and `[UNVERIFIED]` execution status.
+5. `CLIForge/docs/ACCEPTANCE_CRITERIA.md` — All `45` acceptance criteria (`AC-PKG-03` staged across `CP-03`–`CP-05`).
+6. `CLIForge/adr/ADR-0001-core-and-adapter-boundaries.md` through `CLIForge/adr/ADR-0010-development-and-quality-toolchain.md` — Architectural decision records (currently **`Proposed`**; verify owner ratification status before starting `CP-03`).
+7. `CLIForge/cp-02/RISK-AND-DECISION-REGISTER.md` (`D7`) — Ratified outcomes for `OD-01`–`OD-04` and `ENV-01` prerequisite.
+8. `CLIForge/docs/REQUIREMENTS.md`, `CLIForge/docs/IMPLEMENTATION_PLAN.md`, `CLIForge/docs/TESTING.md`, and `CLIForge/task-cards/TC-001` through `TC-009`.
 
 ---
 
-## 4. Authoritative Quality Gate Commands (Must Pass on Every Card)
-```bash
-cd CLIForge
-uv run ruff check src tests examples
-uv run ruff format --check src tests examples
-uv run mypy --strict src tests examples
-uv run pytest --cov=cliforge --cov-report=term-missing
+## 3. Eight-Batch Execution Sequence (`9` Tasks, `9` Direct Edges, `34` Transitive Pairs)
+
+| Batch | Task Card(s) | Scope & Exclusive / Serialized Ownership | Checkpoint Gate & Mandatory Stop Rule |
+|---|---|---|---|
+| **Batch 1** | `TC-001` | Live `ENV-01` check, `pyproject.toml`, `README.md` (stub), `src/cliforge/` skeleton + PEP 562 `__init__.py`, `test_package_foundation.py` (`AC-PKG-03a`), `test_typer_smoke.py` | **STOP AT `CP-03`:** Report live `ENV-01` versions, Phase 1 quality gates (`src tests`), `test_typer_smoke.py`, and `build` + `twine check` before Batch 2. |
+| **Batch 2** | `TC-002` | `src/cliforge/core.py`, `tests/test_core_streams.py` (`AC-PKG-03b` core check; **do not touch `__init__.py`**) | Advance to Batch 3 after green Phase 1 gates. |
+| **Batch 3** | `TC-003` \|\| `TC-004` | Parallel disjoint work (**neither edits `__init__.py`**): `TC-003` (`output.py`, `test_output_contracts.py`) & `TC-004` (`exit_codes.py`, `errors.py`, `test_errors_and_exits.py`) | Advance to Batch 4 after both pass Phase 1 gates & Golden Fixtures 1, 2A–2C. |
+| **Batch 4** | `TC-005` | `src/cliforge/confirmation.py`, `tests/test_confirmation.py` (**do not touch `__init__.py`**) | Advance to Batch 5 after green Phase 1 gates. |
+| **Batch 5** | `TC-006` | `src/cliforge/adapters/typer.py`, centralized public export assembly in `src/cliforge/__init__.py` (`F-08`), `test_typer_adapter.py`, `test_legacy_compat.py` | Advance to Batch 6 after green Phase 1 gates. |
+| **Batch 6** | `TC-007` | `src/cliforge/discovery.py`, `--cliforge-discover` in `adapters/typer.py`, serialized discovery exports in `src/cliforge/__init__.py`, `test_discovery.py` (Fixture 3) | **STOP AT `CP-04`:** Report protocol integration & all 5 golden fixture results before Batch 7. |
+| **Batch 7** | `TC-008` | `src/cliforge/testing.py`, serialized testing exports in `src/cliforge/__init__.py`, `test_conformance.py`, `test_determinism_properties.py`, `test_subprocess.py`, `test_architecture_boundaries.py` (`AC-PKG-03c`), `test_docs_consistency.py` | **STOP AT `CP-05`:** Report MVP acceptance (`45` ACs, full 6-module boundary suite, docs consistency, `0` P0/P1 defects) before Batch 8. |
+| **Batch 8** | `TC-009` | `examples/task_runner_cli.py`, final `README.md`, `.github/workflows/compatibility.yml` (`[PROPOSED]`), `test_example_integration.py`, `test_compatibility_matrix.py`, `build`/`twine`, cross-platform `tempfile.TemporaryDirectory` clean-venv check | **STOP AT `CP-06`:** Report final distribution & compatibility matrix readiness evidence. |
+
+---
+
+## 4. Phase-Aware Quality-Gate Commands (`F-10`)
+* **Phase 1 (`CP-03`–`CP-05` / `TC-001`–`TC-008`, before `examples/` exists):**
+  ```bash
+  cd CLIForge
+  uv run ruff check src tests
+  uv run ruff format --check src tests
+  uv run mypy --strict src tests
+  uv run pytest --cov=cliforge --cov-report=term-missing
+  ```
+* **Phase 2 (`CP-06` / `TC-009`, after `examples/task_runner_cli.py` is created):**
+  ```bash
+  cd CLIForge
+  uv run ruff check src tests examples
+  uv run ruff format --check src tests examples
+  uv run mypy --strict src tests examples
+  uv run pytest --cov=cliforge --cov-report=term-missing
+  ```

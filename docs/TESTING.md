@@ -1,62 +1,102 @@
-# CLIForge Testing and Verification Strategy (`v0.1`)
+# CLIForge Testing and Validation Plan (`D5` — Reconciled)
 
-## 1. Test Philosophy
-CLIForge is a protocol boundary library. Unit tests alone cannot prove that `stdout` and `stderr` remain uncontaminated under real OS pipes or that exit codes propagate accurately through Typer. Verification combines four layers:
-1. **Deterministic Unit & Property Tests** (fast in-memory execution with `StreamHarness` and `Hypothesis`).
-2. **Adapter Integration Tests** (wrapping realistic multi-command `typer.Typer` applications).
-3. **Golden Protocol Fixture Tests** (byte-for-byte comparison against `CLI_PROTOCOL.md` fixtures).
-4. **Real OS Subprocess Tests** (`subprocess.run` executing installed commands with piped streams).
-
----
-
-## 2. Verification Matrix by Domain
-
-| Domain | Test Module | Required Assertions |
-|---|---|---|
-| **Core & TTY** | `tests/test_core_streams.py` | All 8 `stdin`/`stdout`/`stderr` TTY combinations; explicit `--output` overrides; closed/mock streams without `.isatty()`. |
-| **Output Contracts** | `tests/test_output_contracts.py` | Valid Pydantic models, nested models, `Decimal`/`datetime`/`UUID`/`Enum`, `None` fields, `NaN` rejection (`OUTPUT_SERIALIZATION_ERROR`, `exit_code=5`), validation errors (`OUTPUT_VALIDATION_ERROR`, `exit_code=5`), `\u001b` ESC escaping in JSON, `BrokenPipeError` clean handling, human rendering. |
-| **Errors & Exit Codes** | `tests/test_errors_and_exits.py` | Every `ExitCode` (`0,1,2,3,4,5,6,10,130`), `0`-byte `stdout` on CLIForge-controlled/contract errors, `SecretRedactor` scrubbing env vars/tokens, traceback suppression when `debug=False`, non-reserved host `typer.Exit(code=42)` preservation, reserved collision `typer.Exit(code=4)` remapping to `1` with `details.host_exit_code=4`. |
-| **Confirmations** | `tests/test_confirmation.py` | TTY `"y"`/`"yes"` accepted; `"n"`/empty/EOF exits `3`; non-TTY without `--yes` exits `4`; non-TTY with `--yes` succeeds; side-effect spy proves callback never runs on rejection; invalid args exit `2` before prompt. |
-| **Discovery** | `tests/test_discovery.py` | Nested groups, arguments, options, choices, safe defaults, `envvar`/secret default redaction, hidden command omission, sorted `global_options[]`, `--cliforge-discover` overriding `--output human`, JSON Schema export, side-effect spy proves `0` callbacks executed. |
-| **Typer Integration & Legacy** | `tests/test_typer_adapter.py`, `tests/test_legacy_compat.py` | Pre-existing app wrapped via `CLIForge(app)` without rewriting commands; `--help` preserved; dual-position `--output` and `--yes` (before and after subcommands, leaf overrides root); legacy commands pass under `auto` and fail with `6` under `--output json`; **legacy command writing `stdout` before raising exception preserves prior `stdout` and emits `ErrorEnvelope` on `stderr`**. |
-| **Determinism (Property)** | `tests/test_determinism_properties.py` | Hypothesis generates arbitrary nested models and secret strings; verifies identical JSON bytes across runs and zero secret leakage. |
-| **Process-Level** | `tests/test_subprocess.py` | Real `subprocess.run([sys.executable, ...])` verifying actual OS `stdout` bytes (with LF `\n`), `stderr` bytes, piped `stdout`, and process `returncode` (`0, 1, 2, 3, 4, 5, 6`). |
-| **Architecture Guard** | `tests/test_architecture_boundaries.py` | Verifies importing `cliforge.core`, `output`, `errors`, `exit_codes`, `confirmation`, `discovery` leaves `typer` and `click` absent from `sys.modules`. |
+## 1. Repository Test Baseline & Phase-Aware Quality Gates (`F-10`)
+* **Current Repository State (`[REPO-VERIFIED]` at `cbb1caead62b707f47395f2d9fbf0d0ce9b50be3`):** `tests/fixtures/` contains the `5` golden JSON fixtures; `pyproject.toml`, `src/`, `tests/*.py`, `examples/`, and `.github/workflows/` do not exist yet (`[DEFERRED]` to `CP-03`–`CP-06`).
+* **Runtime Execution State (`[UNVERIFIED]`):** Zero quality gates, unit tests, builds, or CI workflows have been executed yet.
+* **Phase 1 Quality-Gate Commands (`CP-03`, `CP-04`, `CP-05` / `TC-001` through `TC-008`, before `examples/` exists):**
+  ```bash
+  uv sync --dev
+  uv run ruff check src tests
+  uv run ruff format --check src tests
+  uv run mypy --strict src tests
+  uv run pytest --cov=cliforge --cov-report=term-missing
+  ```
+* **Phase 2 Quality-Gate Commands (`CP-06` / `TC-009`, once `examples/task_runner_cli.py` exists):**
+  ```bash
+  uv sync --dev
+  uv run ruff check src tests examples
+  uv run ruff format --check src tests examples
+  uv run mypy --strict src tests examples
+  uv run pytest --cov=cliforge --cov-report=term-missing
+  uv run python -m build && uv run twine check dist/*
+  ```
 
 ---
 
-## 3. Golden Fixtures (`tests/fixtures/`)
-Store the exact JSON strings defined in `docs/CLI_PROTOCOL.md` under:
-* `tests/fixtures/result_deploy.golden.json`
-* `tests/fixtures/error_confirmation_required.golden.json`
-* `tests/fixtures/error_unsupported_output.golden.json`
-* `tests/fixtures/error_output_validation.golden.json`
-* `tests/fixtures/discovery_svc_ctl.golden.json`
+## 2. Checkpoint Validation Architecture (`CP-03` through `CP-06`)
+
+### 2.1 `CP-03` — Package Foundation (`TC-001`)
+
+* **Runtime Environment Check (`ENV-01` `[UNVERIFIED]`):** Record live `python --version` (`>=3.11`), `uv --version`, and resolved `typer` / `pydantic` versions.
+* **Package & Early Import Boundary (`tests/test_package_foundation.py` — `AC-PKG-01`, `AC-PKG-02`, `AC-PKG-03a`):** Verify `pyproject.toml` metadata, `py.typed`, and that bare `import cliforge` + PEP 562 `__getattr__` registry do not eagerly load `typer` or `click`.
+* **Basic Typer Integration Smoke Fixture (`tests/test_typer_smoke.py`):** Verify installed `typer` instantiates a minimal `typer.Typer()` app and executes a command via `CliRunner`.
+
+### 2.2 `CP-04` — Protocol Integration (`TC-002` through `TC-007`)
+
+* **Core Streams (`TC-002`, `tests/test_core_streams.py`):** 24-case `(8 TTY states × 3 OutputMode)` matrix + closed stream check + `AC-PKG-03b` `cliforge.core` import boundary check.
+* **Output Contracts (`TC-003`, `tests/test_output_contracts.py`):** Golden Fixture 1 (`result_deploy.golden.json`), complex Pydantic types, `\u001b` ESC escaping, `exit_code=5` with `0` bytes `stdout` on validation failure, `BrokenPipeError` guard, and `AC-PKG-03b` `cliforge.output` import check.
+* **Errors & Exit Codes (`TC-004`, `tests/test_errors_and_exits.py`):** Golden Fixtures 2A–2C, all 9 `ExitCode` values, non-reserved `42` preservation, reserved collision `4` → `1` remapping, `SecretRedactor`, traceback suppression, and `AC-PKG-03b` `exit_codes`/`errors` import checks.
+* **Confirmations (`TC-005`, `tests/test_confirmation.py`):** Interactive `"y"`/`"n"`/EOF via `stderr`/`stdin`, non-TTY without `--yes` (`exit_code=4`), `--yes` bypass, and `AC-PKG-03b` `cliforge.confirmation` import check.
+* **Typer Adapter & Legacy Compatibility (`TC-006`, `tests/test_typer_adapter.py`, `tests/test_legacy_compat.py`):** Nested groups, `--help`, dual-position `--output`/`--yes` (`OD-02` `[PROPOSED]`), arg validation (`exit_code=2`) before confirmation, legacy `human_only` under `auto` vs. `--output json` (`exit_code=6`), mid-execution legacy failure stream preservation (`AC-ERR-06`), and centralized `cliforge.__all__` + PEP 562 lazy export checks.
+* **Command Discovery (`TC-007`, `tests/test_discovery.py`):** Golden Fixture 3 (`discovery_svc_ctl.golden.json`), hidden exclusion, `envvar`/secret redaction, `--cliforge-discover --output human`, `0` callback runs, 50-run determinism, and `AC-PKG-03b` `cliforge.discovery` import check.
+
+### 2.3 `CP-05` — MVP Acceptance (`TC-008`)
+
+* **Conformance & Property Tests (`tests/test_conformance.py`, `tests/test_determinism_properties.py`):** `StreamHarness` helpers, all `5` golden fixtures, and Hypothesis property tests.
+* **Real OS Subprocess Tests (`tests/test_subprocess.py`):** Child processes via `subprocess.run([sys.executable, ...])` verifying piped `stdout` LF bytes, `stderr` JSON, `BrokenPipeError`, and OS exit codes.
+* **Comprehensive Core-Module Boundary Regression Suite (`tests/test_architecture_boundaries.py` — `AC-PKG-03c` / `F-11`):** Isolated subprocess and AST import verification across all `6` completed core modules (`core`, `output`, `errors`, `exit_codes`, `confirmation`, `discovery`).
+* **Documentation Consistency & Defect Triage (`tests/test_docs_consistency.py`):** Verifies `ARCHITECTURE.md` exports, `CLI_PROTOCOL.md` & `ADR-0006` codes, and all `45` criteria in `ACCEPTANCE_CRITERIA.md` match implementation with `0` open P0/P1 defects.
+
+### 2.4 `CP-06` — Distribution Readiness & Compatibility Matrix (`TC-009` — `F-06` & `F-13`)
+
+* **Reference Example & Final `README.md` (`tests/test_example_integration.py`):** Validates `examples/task_runner_cli.py` and `README.md`.
+* **CI Compatibility Matrix (`.github/workflows/compatibility.yml` `[PROPOSED]` & `tests/test_compatibility_matrix.py`):** Validates YAML workflow definition (`ubuntu-latest` & `macos-latest` × Python `3.11`–`3.13`, non-blocking `3.14`), `pyproject.toml` constraints, and `os.linesep`-independent LF (`\n`) JSON output.
 
 ---
 
-## 4. Operating System Test Matrix & Packaging Verification
-* **Tier-1 CI Platforms (`v0.1`):** Linux and macOS (POSIX).
-* **Tier-2 Compatibility (`v0.1`):** Windows (cross-platform `sys.executable` subprocess invocation, explicit `encoding="utf-8"` and `newline="\n"` LF assertions).
+## 3. Golden Fixtures (`tests/fixtures/` — `[REPO-VERIFIED]`)
 
-### Clean-Environment Packaging Verification Procedure (`CP-3` and `CP-6`)
+1. `tests/fixtures/result_deploy.golden.json`
+2. `tests/fixtures/error_confirmation_required.golden.json`
+3. `tests/fixtures/error_unsupported_output.golden.json`
+4. `tests/fixtures/error_output_validation.golden.json`
+5. `tests/fixtures/discovery_svc_ctl.golden.json`
+
+---
+
+## 4. Authoritative Cross-Platform Clean-Environment Verification Procedure (`F-13`)
+
+Both `docs/TESTING.md` and `TC-009` use the following single cross-platform Python `tempfile.TemporaryDirectory` verification command (works identically on Linux, macOS, and Windows without hardcoded `/tmp` paths or `rm -rf`):
+
 ```bash
-# 1. Run authoritative quality gates
-uv run ruff check src tests examples
-uv run ruff format --check src tests examples
-uv run mypy --strict src tests examples
-uv run pytest --cov=cliforge --cov-report=term-missing
-
-# 2. Build sdist and wheel and validate metadata
+cd CLIForge
 uv run python -m build
 uv run twine check dist/*
+uv run python -c '
+import pathlib, subprocess, sys, tempfile, zipfile
 
-# 3. Inspect wheel contents (verify py.typed included and tests/examples excluded)
-python -m zipfile -l dist/cliforge-0.1.0-py3-none-any.whl
+wheels = sorted(pathlib.Path("dist").glob("cliforge-*.whl"))
+assert len(wheels) == 1, f"Expected 1 wheel, found {wheels}"
+wheel = wheels[0].resolve()
+example = pathlib.Path("examples/task_runner_cli.py").resolve()
 
-# 4. Install wheel into an isolated temporary venv outside repo
-python -m venv /tmp/cliforge-clean-venv
-/tmp/cliforge-clean-venv/bin/pip install dist/cliforge-0.1.0-py3-none-any.whl
+with zipfile.ZipFile(wheel) as zf:
+    names = set(zf.namelist())
+    assert "cliforge/py.typed" in names, "Missing py.typed in wheel"
+    assert not any(n.startswith(("tests/", "examples/")) for n in names), "Leaked tests/examples in wheel"
 
-# 5. Verify import and run reference CLI from /tmp working directory
-cd /tmp && /tmp/cliforge-clean-venv/bin/python -c "import cliforge; assert cliforge.__version__ == '0.1.0'"
+with tempfile.TemporaryDirectory(prefix="cliforge-clean-venv-") as tmpdir:
+    venv_dir = pathlib.Path(tmpdir) / "venv"
+    subprocess.run([sys.executable, "-m", "venv", str(venv_dir)], check=True)
+    bin_dir = "Scripts" if sys.platform == "win32" else "bin"
+    py = venv_dir / bin_dir / ("python.exe" if sys.platform == "win32" else "python")
+    subprocess.run([str(py), "-m", "pip", "install", "--quiet", str(wheel)], check=True)
+    subprocess.run(
+        [str(py), "-c", "import sys, cliforge; assert cliforge.__version__ == \"0.1.0\"; assert \"typer\" not in sys.modules"],
+        cwd=tmpdir,
+        check=True,
+    )
+    subprocess.run([str(py), str(example), "--cliforge-discover"], cwd=tmpdir, check=True)
+print("CLEAN-ENV VERIFICATION PASSED")
+'
+```
