@@ -3,8 +3,11 @@
 * **Target Builder:** Kimi K3.1 Pro (OpenCode / LLMTR NVIDIA Provider)
 * **Authorization Gate (`HARD STOP`):** **DO NOT START IMPLEMENTATION (`CP-03` / `TC-001`)** until the project owner explicitly confirms:
   1. `CP-02` specification closure is approved and committed on `main`.
-  2. Owner Decisions `OD-01` through `OD-04` are ratified by the project owner.
-  3. `adr/ADR-0001-core-and-adapter-boundaries.md` through `adr/ADR-0010-development-and-quality-toolchain.md` (currently **`Proposed`**, **NOT** `Accepted`) are ratified by the project owner.
+  2. Kimi K3.1 Pro is explicitly authorized to exit `CP-02` and begin `CP-03` (`TC-001`).
+* **Completed Decision Prerequisites (`[OWNER-RATIFIED]`):**
+  1. Owner Decisions `OD-01` through `OD-04` were ratified as Option A on 2026-12-11 and are binding `v0.1` engineering constraints.
+  2. `adr/ADR-0001-core-and-adapter-boundaries.md` through `adr/ADR-0010-development-and-quality-toolchain.md` carry status **`Accepted`**.
+  3. These completed prerequisites do not themselves authorize implementation; both authorization-gate items above remain mandatory.
 
 ---
 
@@ -33,7 +36,7 @@ Read these repository files in order before executing `TC-001`:
 3. `CLIForge/docs/CLI_PROTOCOL.md` — Normative wire JSON schemas (`cliforge.result.v1`, `cliforge.error.v1`, `cliforge.discovery.v1`), `ErrorCode`-to-`ExitCode` table, and 5 golden fixtures (`[APPROVED]`).
 4. `CLIForge/docs/COMPATIBILITY.md` — Declared compatibility, intended CI matrix (`[PROPOSED]`), and `[UNVERIFIED]` execution status.
 5. `CLIForge/docs/ACCEPTANCE_CRITERIA.md` — All `45` acceptance criteria (`AC-PKG-03` staged across `CP-03`–`CP-05`).
-6. `CLIForge/adr/ADR-0001-core-and-adapter-boundaries.md` through `CLIForge/adr/ADR-0010-development-and-quality-toolchain.md` — Architectural decision records (currently **`Proposed`**; verify owner ratification status before starting `CP-03`).
+6. `CLIForge/adr/ADR-0001-core-and-adapter-boundaries.md` through `CLIForge/adr/ADR-0010-development-and-quality-toolchain.md` — Architectural decision records (status **`Accepted`**; this prerequisite is complete).
 7. `CLIForge/cp-02/RISK-AND-DECISION-REGISTER.md` (`D7`) — Ratified outcomes for `OD-01`–`OD-04` and `ENV-01` prerequisite.
 8. `CLIForge/docs/REQUIREMENTS.md`, `CLIForge/docs/IMPLEMENTATION_PLAN.md`, `CLIForge/docs/TESTING.md`, and `CLIForge/task-cards/TC-001` through `TC-009`.
 

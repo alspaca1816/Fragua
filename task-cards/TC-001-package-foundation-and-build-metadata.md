@@ -5,12 +5,12 @@
 * **Title:** Package Foundation, Build Metadata, Lazy Export Scaffold, and Typer Smoke Fixture
 * **Priority:** P0 (Blocker)
 * **Target Checkpoint:** `CP-03` (Package Foundation)
-* **Status:** `PENDING CP-02 APPROVAL` *(Dependencies satisfied; awaiting explicit owner approval of `CP-02` and ratification of `OD-01`–`OD-04` / `ADR-0001`–`ADR-0010` before starting `CP-03`)*
+* **Status:** `PENDING CP-02 APPROVAL` *(Decision prerequisites satisfied: `OD-01`–`OD-04` Option A are `[OWNER-RATIFIED]` and `ADR-0001`–`ADR-0010` are `Accepted`; awaiting explicit owner approval and commit of `CP-02` before starting `CP-03`.)*
 
 ## 2. Purpose
 * **Objective:** Execute live `CP-0` runtime verification (`ENV-01`), scaffold the installable `CLIForge` package (`src/cliforge/`), configure PEP 621 `pyproject.toml` and strict quality tools (`ruff`, `mypy --strict`, `pytest`), implement the PEP 562 `__getattr__` lazy-export foundation in `src/cliforge/__init__.py`, verify root import isolation (`AC-PKG-03a`), and execute a basic Typer integration smoke fixture (`tests/test_typer_smoke.py`) to satisfy all `CP-03` exit criteria.
 * **Requirements Covered:** `PKG-001`, `CMP-001`, `NFR-001` (`AC-PKG-03a` `CP-03` root check), `FR-001` (`CP-03` Typer smoke fixture)
-* **Related ADRs / Decisions:** `ADR-0001` (`Proposed`), `ADR-0003` (`Proposed`), `ADR-0009` (`Proposed`), `ADR-0010` (`Proposed`), `OD-03` (`[PROPOSED]`), `OD-04` (`[PROPOSED]`)
+* **Related ADRs / Decisions:** `ADR-0001` (`Accepted`), `ADR-0003` (`Accepted`), `ADR-0009` (`Accepted`), `ADR-0010` (`Accepted`), `OD-03` Option A (`[OWNER-RATIFIED]`), `OD-04` Option A (`[OWNER-RATIFIED]`)
 
 ## 3. Target Areas & File Ownership (`F-08`)
 * **Target Areas (Create):**

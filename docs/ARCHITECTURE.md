@@ -8,6 +8,9 @@ CLIForge provides a deterministic interoperability layer between existing Python
 2. **Explicit Contracts Over Magic:** Commands opt into structured machine output by declaring a Pydantic v2 `BaseModel` output contract, and opt into confirmation gating via an explicit `ConfirmationSpec`.
 3. **Strict Stream Isolation:** `stdout` is reserved exclusively for primary command output (`cliforge.result.v1` JSON, `cliforge.discovery.v1` JSON, or human output). `stderr` carries structured error envelopes (`cliforge.error.v1`), interactive confirmation prompts, and diagnostics.
 4. **No Global Monkey-Patching:** All I/O flows through an injectable `StreamSet` (`stdin`, `stdout`, `stderr`), enabling deterministic testing without mutating `sys.stdout`.
+5. **Binding Dual-Position Options (`OD-02` Option A `[OWNER-RATIFIED]`):** `--output`, `--yes`, and `--cliforge-discover` must be accepted at both root and leaf positions, with the leaf/rightmost explicit value taking precedence over the root value.
+6. **Binding Adapter Policy (`OD-03` Option A `[OWNER-RATIFIED]`):** `cliforge.adapters.typer` uses supported public Typer APIs; applicable core modules use structural `typing.Protocol` duck-typing. Standalone `click` dependencies and private `typer._click` imports are prohibited.
+7. **Binding Platform and Distribution Policies:** Linux/macOS Tier 1 and Windows Tier 2 in `v0.1` are mandatory under `OD-01` Option A `[OWNER-RATIFIED]`; PyPI reservation and publication remain prohibited before explicit post-`CP-06` owner authorization under `OD-04` Option A `[OWNER-RATIFIED]`.
 
 ---
 
@@ -47,7 +50,7 @@ flowchart TD
 * `cliforge.exit_codes`: Defines the `ExitCode` `IntEnum` registry (`0, 1, 2, 3, 4, 5, 6, 10, 130`) and deterministic collision-remapping rules for host custom exit codes (`ADR-0006`).
 * `cliforge.confirmation`: Defines `ConfirmationSpec` and `enforce_confirmation`, evaluating `--yes` and `stdin.isatty()` prior to invoking command callbacks.
 * `cliforge.discovery`: Walks the resolved command tree via structural duck-typing (`CommandLike` / `ParameterLike`) without executing callbacks, producing a deterministic `DiscoveryDocument` (`cliforge.discovery.v1`) with JSON Schemas and redacted defaults.
-* `cliforge.adapters.typer`: Exposes `CLIForge` (and `adapt_typer`), registers `--output`, `--yes`, and `--cliforge-discover` in **both** root and leaf command positions (`ADR-0004` / `H-2`), wraps command callbacks with CLIForge lifecycle enforcement, and preserves legacy `human_only` commands.
+* `cliforge.adapters.typer`: Exposes `CLIForge` (and `adapt_typer`), registers `--output`, `--yes`, and `--cliforge-discover` in **both** root and leaf command positions with leaf precedence (`OD-02` Option A `[OWNER-RATIFIED]`; `ADR-0004` Accepted / `H-2`), uses supported public Typer APIs without standalone/private Click access (`OD-03` Option A `[OWNER-RATIFIED]`), wraps command callbacks with CLIForge lifecycle enforcement, and preserves legacy `human_only` commands.
 * `cliforge.testing`: Provides `StreamHarness` and protocol assertion helpers for conformance verification.
 
 ---

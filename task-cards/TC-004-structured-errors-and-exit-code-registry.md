@@ -10,7 +10,7 @@
 ## 2. Purpose
 * **Objective:** Implement `src/cliforge/exit_codes.py` and `src/cliforge/errors.py` defining `ExitCode`, wire `ErrorCode`, `CLIForgeError`, `ErrorEnvelope` (`cliforge.error.v1`), `SecretRedactor`, traceback suppression, duck-typed exception mapping (with reserved collision remapping), and atomic `stderr` emission.
 * **Requirements Covered:** `FR-004`, `FR-005`, `SEC-001`, `NFR-001` (`AC-PKG-03b` `exit_codes.py`/`errors.py` import checks)
-* **Related ADRs / Decisions:** `ADR-0001` (`Proposed`), `ADR-0005` (`Proposed`), `ADR-0006` (`Proposed`), `OD-03` (`[PROPOSED]` — structural `typing.Protocol` exception interfaces)
+* **Related ADRs / Decisions:** `ADR-0001` (`Accepted`), `ADR-0005` (`Accepted`), `ADR-0006` (`Accepted`), `OD-03` Option A (`[OWNER-RATIFIED]` — structural `typing.Protocol` exception interfaces)
 
 ## 3. Target Areas & File Ownership (`F-08`)
 * **Target Areas (Create):**
@@ -24,7 +24,7 @@
 * **Parallelization Note:** Executes concurrently with `TC-003` in Batch 3 with zero shared files.
 
 ## 5. Acceptance Criteria
-1. **Given** `ExitCode` (`0, 1, 2, 3, 4, 5, 6, 10, 130`) and `ErrorCode`, **When** inspected, **Then** all codes match `docs/CLI_PROTOCOL.md` §3 and `ADR-0006` (`Proposed`) (`AC-ERR-04`).
+1. **Given** `ExitCode` (`0, 1, 2, 3, 4, 5, 6, 10, 130`) and `ErrorCode`, **When** inspected, **Then** all codes match `docs/CLI_PROTOCOL.md` §3 and `ADR-0006` (`Accepted`) (`AC-ERR-04`).
 2. **Given** exceptions mapped via `map_exception_to_envelope`, **When** serialized, **Then** Golden Fixtures 2A, 2B, and 2C in `tests/fixtures/` match byte-for-byte (`AC-ERR-02`).
 3. **Given** host exit exceptions with `exit_code=42` vs. colliding `exit_code=4`, **When** mapped, **Then** `42` preserves `exit_code=42` and `4` remaps to `exit_code=1` with `details={"host_exit_code": 4, "remapped_from_reserved": True}` (`AC-ERR-05`, `AC-TYPER-05`).
 4. **Given** `os.environ["API_SECRET_TOKEN"] = "top_secret_987"` inside an exception message with `debug=False`, **When** mapped, **Then** `"top_secret_987"` becomes `"[REDACTED]"` and no traceback appears (`AC-ERR-03`).

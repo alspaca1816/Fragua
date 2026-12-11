@@ -10,7 +10,7 @@
 ## 2. Purpose
 * **Objective:** Implement `src/cliforge/core.py` providing injectable `StreamSet` I/O streams, safe per-stream TTY inspection (`is_stream_tty`), `OutputMode`, `ResolvedFormat`, `ExecutionConfig`, and independent resolution of output format vs. interactive confirmation capability.
 * **Requirements Covered:** `FR-002`, `NFR-001` (`AC-PKG-03b` `core.py` import check)
-* **Related ADRs / Decisions:** `ADR-0001` (`Proposed`), `ADR-0004` (`Proposed`)
+* **Related ADRs / Decisions:** `ADR-0001` (`Accepted`), `ADR-0004` (`Accepted`)
 
 ## 3. Target Areas & File Ownership (`F-08`)
 * **Target Areas (Create):**

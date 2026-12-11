@@ -10,7 +10,7 @@
 ## 2. Purpose
 * **Objective:** Implement `src/cliforge/confirmation.py` providing `ConfirmationSpec` and `enforce_confirmation(...)` so designated commands require explicit user confirmation interactively (via `stderr`/`stdin`) or `--yes` non-interactively before side effects run.
 * **Requirements Covered:** `FR-006`, `NFR-001` (`AC-PKG-03b` `confirmation.py` import check)
-* **Related ADRs / Decisions:** `ADR-0001` (`Proposed`), `ADR-0007` (`Proposed`)
+* **Related ADRs / Decisions:** `ADR-0001` (`Accepted`), `ADR-0007` (`Accepted`), `OD-02` Option A (`[OWNER-RATIFIED]` — dual-position `--yes`)
 
 ## 3. Target Areas & File Ownership (`F-08`)
 * **Target Areas (Create):**

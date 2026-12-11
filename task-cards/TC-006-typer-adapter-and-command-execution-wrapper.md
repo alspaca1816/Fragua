@@ -10,7 +10,7 @@
 ## 2. Purpose
 * **Objective:** Implement `src/cliforge/adapters/typer.py` providing `CLIForge` and `adapt_typer` to wrap existing `typer.Typer` applications without rewriting commands or replacing Typer's parser, supporting global `--output` & `--yes`, output contracts, `stderr` errors, confirmations, and legacy backward compatibility, and serve as the centralized public export assembler for `src/cliforge/__init__.py` (`F-08`).
 * **Requirements Covered:** `FR-001`, `FR-002`, `FR-003A`, `FR-003B`, `FR-004`, `FR-005`, `FR-006`, `CMP-001`, `NFR-001`
-* **Related ADRs / Decisions:** `ADR-0001` (`Proposed`), `ADR-0002` (`Proposed`), `ADR-0003` (`Proposed`), `ADR-0006` (`Proposed`), `ADR-0007` (`Proposed`), `OD-02` (`[PROPOSED]` — dual-position global options), `OD-03` (`[PROPOSED]` — public Typer APIs only)
+* **Related ADRs / Decisions:** `ADR-0001` (`Accepted`), `ADR-0002` (`Accepted`), `ADR-0003` (`Accepted`), `ADR-0006` (`Accepted`), `ADR-0007` (`Accepted`), `OD-02` Option A (`[OWNER-RATIFIED]` — dual-position global options with leaf precedence), `OD-03` Option A (`[OWNER-RATIFIED]` — supported public Typer APIs; no standalone/private Click access)
 
 ## 3. Target Areas & File Ownership (`F-08` & `F-12` Deduplicated)
 * **Target Areas (Create / Modify):**
@@ -25,7 +25,7 @@
 
 ## 5. Acceptance Criteria
 1. **Given** an existing `typer.Typer` app with nested `add_typer` groups and commands, **When** wrapped with `CLIForge(app)`, **Then** all existing commands and `--help` outputs work unmodified (`AC-TYPER-01`, `AC-TYPER-04`).
-2. **Given** `--output` and `--yes` before or after subcommands (`OD-02` `[PROPOSED]`), **When** invoked, **Then** both positions work and leaf values override root values (`AC-TYPER-02`).
+2. **Given** `--output` and `--yes` before or after subcommands (`OD-02` Option A `[OWNER-RATIFIED]`), **When** invoked, **Then** both positions work and leaf values override root values (`AC-TYPER-02`).
 3. **Given** an invalid CLI argument on a confirmation-gated command, **When** invoked, **Then** it fails with `exit_code=2` before prompting (`AC-CONF-05`).
 4. **Given** a legacy `@app.command()` without `output_model`, **When** run under `--output auto`, **Then** it runs normally; under `--output json`, it exits `6` with `0` bytes on `stdout`; if it prints `"partial\n"` and then raises `RuntimeError`, `"partial\n"` stays on `stdout` while `stderr` gets `ErrorEnvelope` (`AC-OUT-07`, `AC-TYPER-03`, `AC-ERR-06`).
 5. **Given** `typer.Exit(code=42)` vs. `typer.Exit(code=4)`, **When** raised, **Then** `42` exits `42` and `4` remaps to `1` (`AC-ERR-05`, `AC-TYPER-05`).

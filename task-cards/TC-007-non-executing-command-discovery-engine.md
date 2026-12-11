@@ -10,7 +10,7 @@
 ## 2. Purpose
 * **Objective:** Implement `src/cliforge/discovery.py`, wire eager `--cliforge-discover` into `CLIForge`, and perform the serialized discovery export update in `src/cliforge/__init__.py` (`discover_commands`, `DiscoveryDocument`, `CommandDescriptor`, `ParameterDescriptor`) so agents can inspect command hierarchies, sorted `global_options`, parameter metadata, confirmation flags, and Pydantic JSON Schemas deterministically without executing callbacks.
 * **Requirements Covered:** `FR-007`, `SEC-001`, `NFR-001` (`AC-PKG-03b` `discovery.py` import check), `NFR-002`
-* **Related ADRs / Decisions:** `ADR-0001` (`Proposed`), `ADR-0008` (`Proposed`), `OD-02` (`[PROPOSED]`), `OD-03` (`[PROPOSED]`)
+* **Related ADRs / Decisions:** `ADR-0001` (`Accepted`), `ADR-0008` (`Accepted`), `OD-02` Option A (`[OWNER-RATIFIED]` — dual-position discovery flag), `OD-03` Option A (`[OWNER-RATIFIED]` — public Typer APIs and structural duck-typing)
 
 ## 3. Target Areas & File Ownership (`F-08`)
 * **Target Areas (Create / Modify):**

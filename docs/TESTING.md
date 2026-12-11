@@ -37,7 +37,7 @@
 * **Output Contracts (`TC-003`, `tests/test_output_contracts.py`):** Golden Fixture 1 (`result_deploy.golden.json`), complex Pydantic types, `\u001b` ESC escaping, `exit_code=5` with `0` bytes `stdout` on validation failure, `BrokenPipeError` guard, and `AC-PKG-03b` `cliforge.output` import check.
 * **Errors & Exit Codes (`TC-004`, `tests/test_errors_and_exits.py`):** Golden Fixtures 2A–2C, all 9 `ExitCode` values, non-reserved `42` preservation, reserved collision `4` → `1` remapping, `SecretRedactor`, traceback suppression, and `AC-PKG-03b` `exit_codes`/`errors` import checks.
 * **Confirmations (`TC-005`, `tests/test_confirmation.py`):** Interactive `"y"`/`"n"`/EOF via `stderr`/`stdin`, non-TTY without `--yes` (`exit_code=4`), `--yes` bypass, and `AC-PKG-03b` `cliforge.confirmation` import check.
-* **Typer Adapter & Legacy Compatibility (`TC-006`, `tests/test_typer_adapter.py`, `tests/test_legacy_compat.py`):** Nested groups, `--help`, dual-position `--output`/`--yes` (`OD-02` `[PROPOSED]`), arg validation (`exit_code=2`) before confirmation, legacy `human_only` under `auto` vs. `--output json` (`exit_code=6`), mid-execution legacy failure stream preservation (`AC-ERR-06`), and centralized `cliforge.__all__` + PEP 562 lazy export checks.
+* **Typer Adapter & Legacy Compatibility (`TC-006`, `tests/test_typer_adapter.py`, `tests/test_legacy_compat.py`):** Nested groups, `--help`, dual-position `--output`/`--yes` with leaf precedence (`OD-02` Option A `[OWNER-RATIFIED]`), arg validation (`exit_code=2`) before confirmation, legacy `human_only` under `auto` vs. `--output json` (`exit_code=6`), mid-execution legacy failure stream preservation (`AC-ERR-06`), and centralized `cliforge.__all__` + PEP 562 lazy export checks.
 * **Command Discovery (`TC-007`, `tests/test_discovery.py`):** Golden Fixture 3 (`discovery_svc_ctl.golden.json`), hidden exclusion, `envvar`/secret redaction, `--cliforge-discover --output human`, `0` callback runs, 50-run determinism, and `AC-PKG-03b` `cliforge.discovery` import check.
 
 ### 2.3 `CP-05` — MVP Acceptance (`TC-008`)
@@ -50,7 +50,7 @@
 ### 2.4 `CP-06` — Distribution Readiness & Compatibility Matrix (`TC-009` — `F-06` & `F-13`)
 
 * **Reference Example & Final `README.md` (`tests/test_example_integration.py`):** Validates `examples/task_runner_cli.py` and `README.md`.
-* **CI Compatibility Matrix (`.github/workflows/compatibility.yml` `[PROPOSED]` & `tests/test_compatibility_matrix.py`):** Validates YAML workflow definition (`ubuntu-latest` & `macos-latest` × Python `3.11`–`3.13`, non-blocking `3.14`), `pyproject.toml` constraints, and `os.linesep`-independent LF (`\n`) JSON output.
+* **CI Compatibility Matrix (`.github/workflows/compatibility.yml` `[PROPOSED]` & `tests/test_compatibility_matrix.py`):** Validates the ratified `OD-01` Option A policy in the YAML workflow definition (`ubuntu-latest` & `macos-latest` × Python `3.11`–`3.13` as blocking Tier 1, Windows Tier 2 best-effort in `v0.1`, non-blocking `3.14`), `pyproject.toml` constraints, and `os.linesep`-independent LF (`\n`) JSON output. Workflow creation and execution remain future/unverified work.
 
 ---
 

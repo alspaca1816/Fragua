@@ -10,7 +10,7 @@
 ## 2. Purpose
 * **Objective:** Implement `src/cliforge/output.py` providing `OutputContract`, Pydantic v2 return-value validation, atomic canonical `cliforge.result.v1` JSON serialization, `HumanRenderer` rendering, ASCII ESC escaping (`\u001b`), and clean `BrokenPipeError` handling.
 * **Requirements Covered:** `FR-003A`, `FR-003B`, `NFR-001` (`AC-PKG-03b` `output.py` import check), `NFR-002`
-* **Related ADRs / Decisions:** `ADR-0001` (`Proposed`), `ADR-0002` (`Proposed`)
+* **Related ADRs / Decisions:** `ADR-0001` (`Accepted`), `ADR-0002` (`Accepted`)
 
 ## 3. Target Areas & File Ownership (`F-08`)
 * **Target Areas (Create):**

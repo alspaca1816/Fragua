@@ -1,7 +1,8 @@
 # CLIForge v0.1 Dependency and Execution Plan (`D4` — Reconciled)
 
 ## 1. Execution Governance & Checkpoint Stop Conditions
-* **Pre-Implementation Gate (`HARD STOP`):** Kimi K3.1 Pro must **not** begin `TC-001` (`CP-03`) until the project owner explicitly approves `CP-02` and resolves `OD-01`–`OD-04` and `ADR-0001`–`ADR-0010` (`Proposed`).
+* **Pre-Implementation Gate (`HARD STOP`):** Kimi K3.1 Pro must **not** begin `TC-001` (`CP-03`) until the project owner explicitly approves and commits `CP-02` closure. The `OD-01`–`OD-04` ratification prerequisite is complete (Option A, `[OWNER-RATIFIED]`), and `ADR-0001`–`ADR-0010` are `Accepted`; these completed prerequisites do not themselves authorize implementation.
+* **Binding Decision Baseline:** All task cards must implement `OD-01`–`OD-04` Option A: Linux/macOS Tier 1 with Windows Tier 2 in `v0.1`, root-and-leaf global options with leaf precedence, public Typer APIs plus structural `typing.Protocol` without standalone/private Click access, and no PyPI reservation or publication before explicit post-`CP-06` authorization.
 * **Checkpoint Stop Gates:**
   1. **`CP-03` (After Batch 1 / `TC-001`):** Package builds, local install succeeds, public root import + PEP 562 lazy-export check passes (`AC-PKG-03a`), live Python version (`>=3.11`) recorded (`ENV-01`), basic Typer smoke fixture passes (`tests/test_typer_smoke.py`), and Phase 1 quality gates (`src tests`) exit `0`.
   2. **`CP-04` (After Batch 6 / `TC-007`):** Output contracts, automatic JSON, `stdout`/`stderr` separation, structured errors, exit codes, confirmations, discovery, per-module import checks (`AC-PKG-03b`), and golden fixtures pass.

@@ -10,7 +10,7 @@
 ## 2. Purpose
 * **Objective:** Implement `src/cliforge/testing.py` (`StreamHarness` and assertion helpers), perform the serialized testing export update in `src/cliforge/__init__.py`, and execute the golden-fixture, Hypothesis property-based, real OS `subprocess`, full 6-module core-boundary (`AC-PKG-03c` / `F-11`), and documentation-consistency test suites to satisfy all `CP-05` MVP acceptance criteria.
 * **Requirements Covered:** `FR-008`, `NFR-001` (`AC-PKG-03c` comprehensive 6-module boundary suite), `NFR-002`, `SEC-001`
-* **Related ADRs / Decisions:** `ADR-0001` (`Proposed`), `ADR-0010` (`Proposed`), `OD-01` (`[PROPOSED]`)
+* **Related ADRs / Decisions:** `ADR-0001` (`Accepted`), `ADR-0010` (`Accepted`), `OD-01` Option A (`[OWNER-RATIFIED]` — Linux/macOS Tier 1; Windows Tier 2 in `v0.1`)
 
 ## 3. Target Areas & File Ownership (`F-08` & `F-11`)
 * **Target Areas (Create / Modify):**
