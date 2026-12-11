@@ -1,6 +1,6 @@
 # ADR-0008: Non-Executing Command Discovery and Secret Redaction
 
-* **Status:** Proposed
+* **Status:** Accepted
 * **Date:** 2026-12-08
 
 ## Context

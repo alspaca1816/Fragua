@@ -1,6 +1,6 @@
 # ADR-0007: Explicit Confirmation Protocol and `--yes` Semantics
 
-* **Status:** Proposed
+* **Status:** Accepted
 * **Date:** 2026-12-07
 
 ## Context

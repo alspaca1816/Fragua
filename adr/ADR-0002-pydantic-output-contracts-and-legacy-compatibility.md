@@ -1,6 +1,6 @@
 # ADR-0002: Pydantic Output Contracts and Legacy Command Compatibility
 
-* **Status:** Proposed
+* **Status:** Accepted
 * **Date:** 2026-12-08
 
 ## Context

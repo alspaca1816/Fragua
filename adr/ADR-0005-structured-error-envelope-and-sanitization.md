@@ -1,6 +1,6 @@
 # ADR-0005: Structured Error Envelope and Secret Sanitization
 
-* **Status:** Proposed
+* **Status:** Accepted
 * **Date:** 2026-12-08
 
 ## Context

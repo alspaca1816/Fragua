@@ -1,6 +1,6 @@
 # ADR-0010: Development and Quality Toolchain Selection
 
-* **Status:** Proposed
+* **Status:** Accepted
 * **Date:** 2026-12-08
 
 ## Context
