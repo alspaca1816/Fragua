@@ -14,15 +14,15 @@
 
 ## 3. Target Areas & File Ownership (`F-08`)
 * **Target Areas (Create):**
-  * `CLIForge/pyproject.toml`
-  * `CLIForge/README.md` (initial package stub; finalized in `TC-009`)
-  * `CLIForge/src/cliforge/_version.py`
-  * `CLIForge/src/cliforge/py.typed`
-  * `CLIForge/src/cliforge/__init__.py` (initializer: `__version__`, `__all__ = ["__version__"]`, and PEP 562 `__getattr__` lazy-export mechanism)
-  * `CLIForge/src/cliforge/adapters/__init__.py`
-  * `CLIForge/tests/__init__.py`
-  * `CLIForge/tests/test_package_foundation.py`
-  * `CLIForge/tests/test_typer_smoke.py`
+  * `pyproject.toml`
+  * `README.md` (initial package stub; finalized in `TC-009`)
+  * `src/cliforge/_version.py`
+  * `src/cliforge/py.typed`
+  * `src/cliforge/__init__.py` (initializer: `__version__`, `__all__ = ["__version__"]`, and PEP 562 `__getattr__` lazy-export mechanism)
+  * `src/cliforge/adapters/__init__.py`
+  * `tests/__init__.py`
+  * `tests/test_package_foundation.py`
+  * `tests/test_typer_smoke.py`
 * **Out of Scope:** Implementing `core.py` (`TC-002`), `CLIForge` adapter (`TC-006`), or PyPI publishing (`OD-04`).
 
 ## 4. Dependencies
@@ -30,14 +30,13 @@
 
 ## 5. Acceptance Criteria
 1. **Given** the local builder environment (`ENV-01`), **When** `python --version` executes, **Then** Python `>=3.11` is confirmed and logged in the `CP-03` evidence report (`AC-PKG-01`).
-2. **Given** `CLIForge/pyproject.toml`, **When** parsed as TOML, **Then** `project.name == "cliforge"`, `requires-python == ">=3.11"`, `build-backend == "hatchling.build"`, `dependencies` contains only `pydantic>=2.5.3,<3.0.0` and `typer>=0.29.2,<1.0.0`, and `[project.scripts]` is absent (`AC-PKG-01`).
+2. **Given** `pyproject.toml`, **When** parsed as TOML, **Then** `project.name == "cliforge"`, `requires-python == ">=3.11"`, `build-backend == "hatchling.build"`, `dependencies` contains only `pydantic>=2.5.3,<3.0.0` and `typer>=0.29.2,<1.0.0`, and `[project.scripts]` is absent (`AC-PKG-01`).
 3. **Given** a fresh Python subprocess executing `import cliforge`, **When** `sys.modules` is inspected, **Then** `cliforge.__version__ == "0.1.0"`, PEP 562 `__getattr__` is defined, and neither `"typer"` nor `"click"` is loaded (`AC-PKG-02`, `AC-PKG-03a`).
 4. **Given** `tests/test_typer_smoke.py`, **When** `uv run pytest tests/test_typer_smoke.py` executes, **Then** a basic `typer.Typer()` app executes a command via `CliRunner` and exits `0`.
-5. **Given** `CLIForge/` prior to `examples/` existing, **When** Phase 1 quality gates (`src tests`) and `python -m build && twine check dist/*` run, **Then** all exit `0` (`AC-PKG-04`, `AC-DIST-01`, `AC-DIST-02`, `AC-DIST-04`).
+5. **Given** a shell at the repository root before `examples/` exists, **When** Phase 1 quality gates (`src tests`) and `python -m build && twine check dist/*` run, **Then** all exit `0` (`AC-PKG-04`, `AC-DIST-01`, `AC-DIST-02`, `AC-DIST-04`).
 
 ## 6. Validation Commands (Phase 1 — `F-10`)
 ```bash
-cd CLIForge
 python --version
 uv sync --dev
 uv run ruff check src tests

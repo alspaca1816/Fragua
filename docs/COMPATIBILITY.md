@@ -2,8 +2,8 @@
 
 ## 1. Evidence & Governance Notice (`F-06`)
 This document strictly separates **declared compatibility constraints**, the **intended CI test-target matrix**, **actually executed verification (`[UNVERIFIED]`)**, and **untested forward-compatibility targets**.
-* **No CI or Runtime Execution Has Occurred Yet (`[UNVERIFIED]`):** At the current `CP-02` specification stage (`cbb1caead62b707f47395f2d9fbf0d0ce9b50be3`), no `.github/workflows/` run or local Python runtime check (`ENV-01`) has executed. No platform or interpreter version is claimed as tested or verified.
-* **Owner-Confirmed Platform Policy (`OD-01` Option A `[OWNER-RATIFIED]`):** The project owner ratified Option A on 2026-12-11. Linux (`ubuntu-latest`) and macOS (`macos-latest`) on Python `3.11`–`3.13` are binding Tier-1 blocking CI targets for `v0.1`; Windows is Tier-2 best-effort compatibility in `v0.1`, with promotion to Tier 1 planned for `v0.2`. This ratification settles policy only and does not constitute runtime or CI verification.
+* **Historical Baseline & Verification Boundary:** The original `CP-02` audit snapshot is `cbb1caead62b707f47395f2d9fbf0d0ce9b50be3` `[HISTORICAL]`, not current repository HEAD. At that baseline, no `.github/workflows/` run or local Python runtime check (`ENV-01`) had executed. Subsequent runtime/CI evidence is `[UNVERIFIED]`; no platform or interpreter version is claimed as tested or verified from this documentation.
+* **Owner-Confirmed Platform Policy (`OD-01` Option A `[OWNER-RATIFIED]`):** The project owner ratified Option A on 2026-12-11. Linux (`ubuntu-latest`) and macOS (`macos-latest`) on Python `3.11`–`3.13` are binding Tier-1 blocking CI targets for `v0.1`; Windows is Tier-2 best-effort compatibility in `v0.1`. This ratification settles policy only and does not constitute runtime or CI verification.
 
 ---
 

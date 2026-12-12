@@ -14,11 +14,11 @@
 
 ## 3. Target Areas & File Ownership (`F-06`, `F-08`, `F-13`)
 * **Target Areas (Create / Modify):**
-  * `CLIForge/examples/task_runner_cli.py` (create)
-  * `CLIForge/README.md` (final update — installation, quickstart, `--output`, confirmation, exit codes, discovery)
-  * `CLIForge/tests/test_example_integration.py` (create)
-  * `.github/workflows/compatibility.yml` (create at repo root with `working-directory: CLIForge` — `[PROPOSED]` CI matrix workflow per `F-06`)
-  * `CLIForge/tests/test_compatibility_matrix.py` (create — validates workflow YAML, `pyproject.toml` bounds, and `os.linesep`-independent LF output)
+  * `examples/task_runner_cli.py` (create)
+  * `README.md` (final update — installation, quickstart, `--output`, confirmation, exit codes, discovery)
+  * `tests/test_example_integration.py` (create)
+  * `.github/workflows/compatibility.yml` (create at the repository root with commands executing from that root — `[PROPOSED]` CI matrix workflow per `F-06`)
+  * `tests/test_compatibility_matrix.py` (create — validates workflow YAML, `pyproject.toml` bounds, and `os.linesep`-independent LF output)
 * **Out of Scope:** Publishing or reserving packages on PyPI before explicit post-`CP-06` owner authorization (`OD-04` Option A `[OWNER-RATIFIED]`), or claiming remote GitHub Actions cells have passed prior to live CI execution.
 
 ## 4. Dependencies
@@ -27,13 +27,12 @@
 ## 5. Acceptance Criteria
 1. **Given** `examples/task_runner_cli.py`, **When** tested across `--cliforge-discover`, legacy `auto` vs. `--output json` (`exit_code=6`), structured JSON output (`exit_code=0`), confirmation without `--yes` (`exit_code=4`), and confirmation with `--yes` (`exit_code=0`), **Then** all behaviors conform to `docs/CLI_PROTOCOL.md` (`AC-DIST-03`).
 2. **Given** `uv run python -m build`, **When** `dist/cliforge-0.1.0.tar.gz` and `dist/cliforge-0.1.0-py3-none-any.whl` are inspected, **Then** `twine check dist/*` exits `0`, `cliforge/py.typed` is present in the wheel, and `tests/` + `examples/` are excluded (`AC-DIST-01`, `AC-DIST-02`, `AC-DIST-04`).
-3. **Given** the cross-platform `tempfile.TemporaryDirectory` clean-venv verification script (`docs/TESTING.md` §4 / `F-13`), **When** run on POSIX or Windows, **Then** `import cliforge` (without loading `typer`) and `examples/task_runner_cli.py --cliforge-discover` succeed from outside `CLIForge/` and the temporary directory is cleaned up automatically (`AC-PKG-02`, `AC-DIST-03`).
+3. **Given** the cross-platform `tempfile.TemporaryDirectory` clean-venv verification script (`docs/TESTING.md` §4 / `F-13`), **When** run on POSIX or Windows, **Then** `import cliforge` (without loading `typer`) and `examples/task_runner_cli.py --cliforge-discover` succeed from outside the repository root and the temporary directory is cleaned up automatically (`AC-PKG-02`, `AC-DIST-03`).
 4. **Given** `.github/workflows/compatibility.yml` (`[PROPOSED]`) and `tests/test_compatibility_matrix.py` (`F-06`), **When** validated, **Then** the workflow implements `OD-01` Option A `[OWNER-RATIFIED]`: blocking Tier-1 matrix cells for `ubuntu-latest` and `macos-latest` across Python `3.11`–`3.13`, Windows classified as Tier-2 best-effort in `v0.1` (not promoted to a blocking Tier-1 cell), and Python `3.14` marked `continue-on-error: true`; `tests/test_compatibility_matrix.py` passes (`exit_code=0`). Live workflow execution remains `[UNVERIFIED]` until CI runs.
 5. **Given** `src tests examples` (Phase 2 — `F-10`), **When** `ruff check`, `ruff format --check`, `mypy --strict`, and `pytest --cov=cliforge` run, **Then** all exit `0` (`AC-PKG-04`).
 
 ## 6. Validation Commands (Phase 2 & Cross-Platform Clean-Venv — `F-10` & `F-13`)
 ```bash
-cd CLIForge
 uv run ruff check src tests examples
 uv run ruff format --check src tests examples
 uv run mypy --strict src tests examples

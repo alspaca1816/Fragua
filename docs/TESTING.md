@@ -1,7 +1,7 @@
 # CLIForge Testing and Validation Plan (`D5` — Reconciled)
 
 ## 1. Repository Test Baseline & Phase-Aware Quality Gates (`F-10`)
-* **Current Repository State (`[REPO-VERIFIED]` at `cbb1caead62b707f47395f2d9fbf0d0ce9b50be3`):** `tests/fixtures/` contains the `5` golden JSON fixtures; `pyproject.toml`, `src/`, `tests/*.py`, `examples/`, and `.github/workflows/` do not exist yet (`[DEFERRED]` to `CP-03`–`CP-06`).
+* **Original Audit Baseline vs. Current Repository Structure:** The original `CP-02` audit snapshot is `cbb1caead62b707f47395f2d9fbf0d0ce9b50be3` `[HISTORICAL]`, not current repository HEAD. The current repository structure is `[REPO-VERIFIED]`: `tests/fixtures/` contains the `5` golden JSON fixtures; `pyproject.toml`, `src/`, `tests/*.py`, `examples/`, and `.github/workflows/` do not exist yet (`[DEFERRED]` to `CP-03`–`CP-06`).
 * **Runtime Execution State (`[UNVERIFIED]`):** Zero quality gates, unit tests, builds, or CI workflows have been executed yet.
 * **Phase 1 Quality-Gate Commands (`CP-03`, `CP-04`, `CP-05` / `TC-001` through `TC-008`, before `examples/` exists):**
   ```bash
@@ -69,7 +69,6 @@
 Both `docs/TESTING.md` and `TC-009` use the following single cross-platform Python `tempfile.TemporaryDirectory` verification command (works identically on Linux, macOS, and Windows without hardcoded `/tmp` paths or `rm -rf`):
 
 ```bash
-cd CLIForge
 uv run python -m build
 uv run twine check dist/*
 uv run python -c '

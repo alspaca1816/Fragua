@@ -48,7 +48,7 @@ flowchart LR
    * **`TC-007` (Batch 6 — Serialized Extension):** Appends discovery exports (`discover_commands`, `DiscoveryDocument`, `CommandDescriptor`, `ParameterDescriptor`) to `src/cliforge/__init__.py`.
    * **`TC-008` (Batch 7 — Serialized Extension):** Appends testing exports (`StreamHarness`, `assert_json_result`, `assert_json_error`, `assert_discovery_document`, `assert_clean_error_streams`, `assert_no_raw_ansi`) to `src/cliforge/__init__.py`.
 2. **`src/cliforge/adapters/typer.py`:** Created in `TC-006` (Batch 5) and extended sequentially with `--cliforge-discover` in `TC-007` (Batch 6).
-3. **`CLIForge/README.md`:** Initial stub created in `TC-001` (Batch 1) and finalized in `TC-009` (Batch 8).
+3. **`README.md`:** Initial stub created in `TC-001` (Batch 1) and finalized in `TC-009` (Batch 8).
 
 ---
 

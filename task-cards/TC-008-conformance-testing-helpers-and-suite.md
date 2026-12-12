@@ -14,14 +14,14 @@
 
 ## 3. Target Areas & File Ownership (`F-08` & `F-11`)
 * **Target Areas (Create / Modify):**
-  * `CLIForge/src/cliforge/testing.py` (create — must not import `pytest`)
-  * `CLIForge/src/cliforge/__init__.py` (serialized update: append testing helper exports after `TC-007`)
-  * `CLIForge/tests/test_conformance.py` (create)
-  * `CLIForge/tests/test_determinism_properties.py` (create)
-  * `CLIForge/tests/test_subprocess.py` (create)
-  * `CLIForge/tests/test_architecture_boundaries.py` (create — comprehensive `AC-PKG-03c` 6-module boundary suite [`F-11`])
-  * `CLIForge/tests/test_docs_consistency.py` (create — verifies `ARCHITECTURE.md` exports, `CLI_PROTOCOL.md` & `ADR-0006` codes, and `45` ACs match implementation)
-* **Existing Artifacts Consumed:** `CLIForge/tests/fixtures/*.golden.json` (`5` golden fixtures).
+  * `src/cliforge/testing.py` (create — must not import `pytest`)
+  * `src/cliforge/__init__.py` (serialized update: append testing helper exports after `TC-007`)
+  * `tests/test_conformance.py` (create)
+  * `tests/test_determinism_properties.py` (create)
+  * `tests/test_subprocess.py` (create)
+  * `tests/test_architecture_boundaries.py` (create — comprehensive `AC-PKG-03c` 6-module boundary suite [`F-11`])
+  * `tests/test_docs_consistency.py` (create — verifies `ARCHITECTURE.md` exports, `CLI_PROTOCOL.md` & `ADR-0006` codes, and `45` ACs match implementation)
+* **Existing Artifacts Consumed:** `tests/fixtures/*.golden.json` (`5` golden fixtures).
 
 ## 4. Dependencies
 * **Predecessor Task Cards:** `TC-007` (Mandatory).
@@ -35,7 +35,6 @@
 
 ## 6. Validation Commands (Phase 1 — `F-10`)
 ```bash
-cd CLIForge
 uv run ruff check src tests
 uv run ruff format --check src tests
 uv run mypy --strict src tests

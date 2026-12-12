@@ -3,7 +3,8 @@
 * **Checkpoint:** `CP-02` — Implementation Readiness & Specification Closure
 * **Date:** 2026-12-10
 * **Last Updated:** 2026-12-11
-* **Repository:** `https://github.com/alspaca1816/Fragua` (`main` @ reference snapshot `cbb1caead62b707f47395f2d9fbf0d0ce9b50be3` `[OWNER-CONFIRMED]`)
+* **Repository:** `https://github.com/alspaca1816/Fragua`
+* **Original CP-02 Audit Snapshot:** `cbb1caead62b707f47395f2d9fbf0d0ce9b50be3` `[HISTORICAL]` (baseline selection `[OWNER-CONFIRMED]`); this is a historical audit baseline, not current repository HEAD.
 * **Readiness Status:** **`READY FOR OWNER REVIEW`** *(`OD-01`–`OD-04` Option A are `[OWNER-RATIFIED]`, and `ADR-0001`–`ADR-0010` are `Accepted`. Implementation of `CP-03` / `TC-001` is **NOT** authorized until the project owner approves and commits `CP-02` closure and explicitly authorizes `CP-03`.)*
 
 ---

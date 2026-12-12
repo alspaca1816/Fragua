@@ -30,15 +30,15 @@ You are implementing **CLIForge (`cliforge` `v0.1.0`)**, a standalone Python lib
 ---
 
 ## 2. Authoritative Repository Reading Order
-Read these repository files in order before executing `TC-001`:
-1. `CLIForge/AGENTS.md` — Coding, stream, security, and phase-aware quality-gate rules.
-2. `CLIForge/docs/ARCHITECTURE.md` — System architecture, 8-state TTY matrix, and component boundaries (`[APPROVED]`).
-3. `CLIForge/docs/CLI_PROTOCOL.md` — Normative wire JSON schemas (`cliforge.result.v1`, `cliforge.error.v1`, `cliforge.discovery.v1`), `ErrorCode`-to-`ExitCode` table, and 5 golden fixtures (`[APPROVED]`).
-4. `CLIForge/docs/COMPATIBILITY.md` — Declared compatibility, intended CI matrix (`[PROPOSED]`), and `[UNVERIFIED]` execution status.
-5. `CLIForge/docs/ACCEPTANCE_CRITERIA.md` — All `45` acceptance criteria (`AC-PKG-03` staged across `CP-03`–`CP-05`).
-6. `CLIForge/adr/ADR-0001-core-and-adapter-boundaries.md` through `CLIForge/adr/ADR-0010-development-and-quality-toolchain.md` — Architectural decision records (status **`Accepted`**; this prerequisite is complete).
-7. `CLIForge/cp-02/RISK-AND-DECISION-REGISTER.md` (`D7`) — Ratified outcomes for `OD-01`–`OD-04` and `ENV-01` prerequisite.
-8. `CLIForge/docs/REQUIREMENTS.md`, `CLIForge/docs/IMPLEMENTATION_PLAN.md`, `CLIForge/docs/TESTING.md`, and `CLIForge/task-cards/TC-001` through `TC-009`.
+Read these repository files in order before executing `TC-001`. All paths are relative to the repository root:
+1. `AGENTS.md` — Coding, stream, security, and phase-aware quality-gate rules.
+2. `docs/ARCHITECTURE.md` — System architecture, 8-state TTY matrix, and component boundaries (`[APPROVED]`).
+3. `docs/CLI_PROTOCOL.md` — Normative wire JSON schemas (`cliforge.result.v1`, `cliforge.error.v1`, `cliforge.discovery.v1`), `ErrorCode`-to-`ExitCode` table, and 5 golden fixtures (`[APPROVED]`).
+4. `docs/COMPATIBILITY.md` — Declared compatibility, intended CI matrix (`[PROPOSED]`), and `[UNVERIFIED]` execution status.
+5. `docs/ACCEPTANCE_CRITERIA.md` — All `45` acceptance criteria (`AC-PKG-03` staged across `CP-03`–`CP-05`).
+6. `adr/ADR-0001-core-and-adapter-boundaries.md` through `adr/ADR-0010-development-and-quality-toolchain.md` — Architectural decision records (status **`Accepted`**; this prerequisite is complete).
+7. `cp-02/RISK-AND-DECISION-REGISTER.md` (`D7`) — Ratified outcomes for `OD-01`–`OD-04` and `ENV-01` prerequisite.
+8. `docs/REQUIREMENTS.md`, `docs/IMPLEMENTATION_PLAN.md`, `docs/TESTING.md`, and `task-cards/TC-001` through `TC-009`.
 
 ---
 
@@ -60,7 +60,6 @@ Read these repository files in order before executing `TC-001`:
 ## 4. Phase-Aware Quality-Gate Commands (`F-10`)
 * **Phase 1 (`CP-03`–`CP-05` / `TC-001`–`TC-008`, before `examples/` exists):**
   ```bash
-  cd CLIForge
   uv run ruff check src tests
   uv run ruff format --check src tests
   uv run mypy --strict src tests
@@ -68,7 +67,6 @@ Read these repository files in order before executing `TC-001`:
   ```
 * **Phase 2 (`CP-06` / `TC-009`, after `examples/task_runner_cli.py` is created):**
   ```bash
-  cd CLIForge
   uv run ruff check src tests examples
   uv run ruff format --check src tests examples
   uv run mypy --strict src tests examples

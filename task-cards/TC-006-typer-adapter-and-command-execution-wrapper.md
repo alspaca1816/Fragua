@@ -14,11 +14,11 @@
 
 ## 3. Target Areas & File Ownership (`F-08` & `F-12` Deduplicated)
 * **Target Areas (Create / Modify):**
-  * `CLIForge/src/cliforge/adapters/typer.py` (create)
-  * `CLIForge/src/cliforge/adapters/__init__.py` (update with `CLIForge`, `adapt_typer`, `CLIForgeConfigurationError`)
-  * `CLIForge/src/cliforge/__init__.py` (single centralized update assembling all core exports from `core`, `output`, `errors`, `exit_codes`, `confirmation` plus PEP 562 lazy exports for `CLIForge`, `adapt_typer`, `CLIForgeConfigurationError`)
-  * `CLIForge/tests/test_typer_adapter.py` (create)
-  * `CLIForge/tests/test_legacy_compat.py` (create)
+  * `src/cliforge/adapters/typer.py` (create)
+  * `src/cliforge/adapters/__init__.py` (update with `CLIForge`, `adapt_typer`, `CLIForgeConfigurationError`)
+  * `src/cliforge/__init__.py` (single centralized update assembling all core exports from `core`, `output`, `errors`, `exit_codes`, `confirmation` plus PEP 562 lazy exports for `CLIForge`, `adapt_typer`, `CLIForgeConfigurationError`)
+  * `tests/test_typer_adapter.py` (create)
+  * `tests/test_legacy_compat.py` (create)
 
 ## 4. Dependencies
 * **Predecessor Task Cards:** `TC-003` and `TC-005` (Mandatory; transitively includes `TC-001`, `TC-002`, `TC-004`).
@@ -33,7 +33,6 @@
 
 ## 6. Validation Commands (Phase 1 — `F-10`)
 ```bash
-cd CLIForge
 uv run ruff check src tests
 uv run ruff format --check src tests
 uv run mypy --strict src tests

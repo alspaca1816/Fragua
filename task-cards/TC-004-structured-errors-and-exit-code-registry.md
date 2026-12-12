@@ -14,9 +14,9 @@
 
 ## 3. Target Areas & File Ownership (`F-08`)
 * **Target Areas (Create):**
-  * `CLIForge/src/cliforge/exit_codes.py`
-  * `CLIForge/src/cliforge/errors.py`
-  * `CLIForge/tests/test_errors_and_exits.py`
+  * `src/cliforge/exit_codes.py`
+  * `src/cliforge/errors.py`
+  * `tests/test_errors_and_exits.py`
 * **Prohibited Modifications:** **Do NOT modify `src/cliforge/__init__.py`** (public export assembly is centralized in `TC-006` so Batch 3 `TC-003` || `TC-004` stays 100% file-disjoint per `F-08`).
 
 ## 4. Dependencies
@@ -32,7 +32,6 @@
 
 ## 6. Validation Commands (Phase 1 — `F-10`)
 ```bash
-cd CLIForge
 uv run ruff check src tests
 uv run ruff format --check src tests
 uv run mypy --strict src tests

@@ -14,8 +14,8 @@
 
 ## 3. Target Areas & File Ownership (`F-08`)
 * **Target Areas (Create):**
-  * `CLIForge/src/cliforge/confirmation.py`
-  * `CLIForge/tests/test_confirmation.py`
+  * `src/cliforge/confirmation.py`
+  * `tests/test_confirmation.py`
 * **Prohibited Modifications:** **Do NOT modify `src/cliforge/__init__.py`** (public export assembly is centralized in `TC-006` per `F-08`).
 
 ## 4. Dependencies
@@ -30,7 +30,6 @@
 
 ## 6. Validation Commands (Phase 1 — `F-10`)
 ```bash
-cd CLIForge
 uv run ruff check src tests
 uv run ruff format --check src tests
 uv run mypy --strict src tests

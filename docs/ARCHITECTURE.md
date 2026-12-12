@@ -15,7 +15,7 @@ CLIForge provides a deterministic interoperability layer between existing Python
 ---
 
 ## 2. Existing Implementation vs. Target Architecture (`CP-0` Status)
-* **CP-0 Baseline Status:** **Partially Complete (Documentation Baselined / Live Runtime Verification Pending at `TC-001` Start).** No source files exist yet in `CLIForge/`. Live local Python interpreter (`>=3.11`) and toolchain (`uv`, `ruff`, `mypy`, `pytest`) verification will be recorded by Kimi K3.1 Pro as the opening step of `TC-001`.
+* **CP-0 Baseline Status:** **Partially Complete (Documentation Baselined / Live Runtime Verification Pending at `TC-001` Start).** No implementation source files exist yet at the repository root. Live local Python interpreter (`>=3.11`) and toolchain (`uv`, `ruff`, `mypy`, `pytest`) verification will be recorded by Kimi K3.1 Pro as the opening step of `TC-001`.
 * **Documented Upstream Constraints:** Per Typer official release notes (`https://typer.tiangolo.com/release-notes/`), Typer `0.29.0` (2026-11-09) introduced Pydantic-based parameter validation (`pydantic >= 2.5.3`), Typer `0.29.2` dropped Python `3.10`, and Typer `0.29.3` (2026-12-07) is the current release. Typer vendors Click internally (`typer._click`), so CLIForge avoids external `click` dependencies and inspects command objects via structural duck-typing (`ADR-0001`, `ADR-0003`).
 * **Target Architecture (`v0.1`):** A self-contained `src/cliforge/` package consisting of six framework-independent core modules, one Typer adapter module (`CLIForge`), and one conformance testing module.
 
@@ -119,7 +119,7 @@ flowchart TD
 | --- | --- | --- | --- | --- | --- |
 | `True` | `True` | `True` | `HUMAN` | `Yes` | Standard interactive terminal session |
 | `False` | `False` | `False` | `JSON` | `No` | LLM agent subprocess, CI/CD job, cron |
-| `True` | `False` | `True` | `JSON` | `Yes` | Piped stdout (`mycli deploy | jq .`) with live operator |
+| `True` | `False` | `True` | `JSON` | `Yes` | Piped stdout (`mycli deploy \| jq .`) with live operator |
 | `False` | `True` | `True` | `HUMAN` | `No` | Closed/redirected stdin (`</dev/null mycli run`) in terminal |
 | `True` | `True` | `False` | `HUMAN` | `Yes` | Error stream redirected to file (`2>err.log`) |
 | `True` | `False` | `False` | `JSON` | `Yes` | Both outputs redirected (`>out.json 2>err.log`) with TTY stdin |

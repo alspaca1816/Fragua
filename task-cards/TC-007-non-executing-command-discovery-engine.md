@@ -14,10 +14,10 @@
 
 ## 3. Target Areas & File Ownership (`F-08`)
 * **Target Areas (Create / Modify):**
-  * `CLIForge/src/cliforge/discovery.py` (create)
-  * `CLIForge/src/cliforge/adapters/typer.py` (serialized update: eager `--cliforge-discover` flag wiring)
-  * `CLIForge/src/cliforge/__init__.py` (serialized update: append discovery exports after `TC-006`)
-  * `CLIForge/tests/test_discovery.py` (create)
+  * `src/cliforge/discovery.py` (create)
+  * `src/cliforge/adapters/typer.py` (serialized update: eager `--cliforge-discover` flag wiring)
+  * `src/cliforge/__init__.py` (serialized update: append discovery exports after `TC-006`)
+  * `tests/test_discovery.py` (create)
 
 ## 4. Dependencies
 * **Predecessor Task Cards:** `TC-006` (Mandatory).
@@ -31,7 +31,6 @@
 
 ## 6. Validation Commands (Phase 1 — `F-10`)
 ```bash
-cd CLIForge
 uv run ruff check src tests
 uv run ruff format --check src tests
 uv run mypy --strict src tests
