@@ -5,7 +5,7 @@
 * **Title:** Package Foundation, Build Metadata, Lazy Export Scaffold, and Typer Smoke Fixture
 * **Priority:** P0 (Blocker)
 * **Target Checkpoint:** `CP-03` (Package Foundation)
-* **Status:** `OWNER-AUTHORIZED — IMPLEMENTATION HELD (DOCUMENTATION LANDING PENDING)` *(`CP-02` closure and `CP-03` / `TC-001` were approved by the project owner on 2026-12-13 `[OWNER-APPROVED]`. Do not begin implementation until the updated documentation baseline and closure record are committed, pushed, and verified against remote `main`.)*
+* **Status:** `OWNER-AUTHORIZED — DOCUMENTATION LANDING VERIFIED; READY FOR BUILDER KICKOFF` *(`CP-02` closure and `CP-03` / `TC-001` were approved by the project owner on 2026-12-13 `[OWNER-APPROVED]`; the documentation landing was verified at `1317243ebe7899174a714a7b507ac69b317433fd`. The approved builder kickoff has not yet been issued, and implementation has not started.)*
 
 ## 2. Purpose
 * **Objective:** Execute live `CP-0` runtime verification (`ENV-01`), scaffold the installable `CLIForge` package (`src/cliforge/`), configure PEP 621 `pyproject.toml` and strict quality tools (`ruff`, `mypy --strict`, `pytest`), implement the PEP 562 `__getattr__` lazy-export foundation in `src/cliforge/__init__.py`, verify root import isolation (`AC-PKG-03a`), and execute a basic Typer integration smoke fixture (`tests/test_typer_smoke.py`) to satisfy all `CP-03` exit criteria.
@@ -26,7 +26,7 @@
 * **Out of Scope:** Implementing `core.py` (`TC-002`), `CLIForge` adapter (`TC-006`), or PyPI publishing (`OD-04`).
 
 ## 4. Dependencies
-* **Predecessor Task Cards:** None (Root task; `CP-02` closure and `CP-03` / `TC-001` are `[OWNER-APPROVED]` as of 2026-12-13. Implementation remains held until documentation landing and remote verification, followed by Step 1 `ENV-01` runtime check).
+* **Predecessor Task Cards:** None (Root task; `CP-02` closure and `CP-03` / `TC-001` are `[OWNER-APPROVED]` as of 2026-12-13. The documentation landing is verified at `1317243ebe7899174a714a7b507ac69b317433fd` (project-owner verification, 2026-12-13). Implementation begins only after the approved builder kickoff, followed by Step 1 `ENV-01` runtime check).
 
 ## 5. Acceptance Criteria
 1. **Given** the local builder environment (`ENV-01`), **When** `python --version` executes, **Then** Python `>=3.11` is confirmed and logged in the `CP-03` evidence report (`AC-PKG-01`).

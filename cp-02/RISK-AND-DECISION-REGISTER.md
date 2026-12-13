@@ -2,7 +2,7 @@
 
 * **Checkpoint:** `CP-02`
 * **Date:** 2026-12-10
-* **Last Updated:** 2026-12-11
+* **Last Updated:** 2026-12-13
 * **Purpose:** Authoritative register of owner-ratified decisions (`OD-01`–`OD-04`), unverified technical evidence (`ENV-01`–`ENV-02`), reconciled specification discrepancies (`OBS-01`–`OBS-03`), and technical implementation risks (`RSK-01`–`RSK-04`).
 * **Governance Rule:** `OD-01`–`OD-04` have been ratified by the project owner. `ADR-0001`–`ADR-0010` have also been ratified and accepted. These decisions constitute binding v0.1 constraints. Changes require explicit owner authorization.
 
@@ -53,3 +53,9 @@ implementation constraints.
 | **`RSK-02`** | Legacy host command raises `typer.Exit(code=R)` where `R in {2, 3, 4, 5, 6, 10, 130}`, colliding with reserved CLIForge exit codes. | Medium | `TC-004`, `TC-006` | Remap colliding host codes deterministically to `ExitCode.COMMAND_ERROR` (`1`) with `details={"host_exit_code": R, "remapped_from_reserved": True}` (`ADR-0006` `Accepted`). |
 | **`RSK-03`** | Host Typer command already defines `--output`, `--yes`, or `--cliforge-discover`. | Low | `TC-002`, `TC-006` | Configurable option names on `ExecutionConfig`; raise `CLIForgeConfigurationError` at `CLIForge(app)` wrap time on conflict. |
 | **`RSK-04`** | Upstream Typer release changes internal command structure. | Low | `TC-001`, `TC-006`, `TC-009` | Pin `typer>=0.29.2,<1.0.0` in `pyproject.toml` and isolate all Typer inspection inside `cliforge.adapters.typer`. |
+
+---
+
+## 5. Deferred Documentation Follow-ups (Non-Normative)
+
+**Deferred documentation follow-up — `R-003-A`:** Some ADRs contain bare `Section N` references whose relationship to the original project brief has not been independently established. The authoritative brief and a verifiable section mapping have not yet been located. No mapping is asserted or inferred. This clarification remains deferred and does not reopen or invalidate `ADR-0001` through `ADR-0010`, alter any ratified decision, or act as an active implementation blocker. The independent `CP-02` review identified no concrete `TC-001` implementation ambiguity arising from this issue. Revisit when the authoritative brief becomes available or when a specific implementation ambiguity makes the mapping necessary.

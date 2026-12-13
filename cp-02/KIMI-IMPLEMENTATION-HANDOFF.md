@@ -2,7 +2,7 @@
 
 * **Target Builder:** Kimi K3.1 Pro (OpenCode / LLMTR NVIDIA Provider)
 * **Owner Authorization (`[OWNER-APPROVED]`, 2026-12-13):** The project owner approved `CP-02` closure and explicitly authorized `CP-03`, beginning with `TC-001`.
-* **Documentation Landing Gate (`HARD STOP`):** **DO NOT START IMPLEMENTATION (`CP-03` / `TC-001`)** until this handoff, the `CP-02` closure record, and the associated documentation corrections are committed, pushed, and verified against remote `main`.
+* **Documentation Landing Verified (`[OWNER-CONFIRMED]`, 2026-12-13):** The approved `CP-02` documentation baseline and closure record were committed, pushed, and verified against remote `main` at `1317243ebe7899174a714a7b507ac69b317433fd`; the project owner recorded that local/remote verification on 2026-12-13. This prerequisite is satisfied, and `TC-001` is authorized to receive its approved implementation prompt. Implementation has not started.
 * **Completed Decision Prerequisites (`[OWNER-RATIFIED]`):**
   1. Owner Decisions `OD-01` through `OD-04` were ratified as Option A on 2026-12-11 and are binding `v0.1` engineering constraints.
   2. `adr/ADR-0001-core-and-adapter-boundaries.md` through `adr/ADR-0010-development-and-quality-toolchain.md` carry status **`Accepted`**.

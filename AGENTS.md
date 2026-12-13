@@ -47,5 +47,5 @@ Quality-gate commands must target only directories that exist at the active chec
   ```
 
 ## 5. Checkpoint Authorization Rule
-* `CP-02` closure and `CP-03` (`TC-001`) are owner-approved (`[OWNER-APPROVED]`, 2026-12-13). Do not begin `TC-001` implementation until the updated documentation baseline and closure record are committed, pushed, and verified against remote `main`.
+* `CP-02` closure and `CP-03` (`TC-001`) are owner-approved (`[OWNER-APPROVED]`, 2026-12-13). The documentation landing condition is satisfied at commit `1317243ebe7899174a714a7b507ac69b317433fd` (project-owner verification, 2026-12-13). Inspect the actual current branch and repository state before executing any Task Card. Authorization to execute `TC-001` does not authorize automatic execution of later Task Cards; each remains subject to its documented predecessor and checkpoint gates.
 * Pause at `CP-03` (`TC-001`), `CP-04` (`TC-007`), `CP-05` (`TC-008`), and `CP-06` (`TC-009`) to report verifiable evidence before advancing.
