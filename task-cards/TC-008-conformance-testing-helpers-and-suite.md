@@ -5,7 +5,7 @@
 * **Title:** Conformance Helpers, Property/Subprocess Suites, and Full Core-Boundary Regression Suite
 * **Priority:** P1 (High)
 * **Target Checkpoint:** `CP-05` (MVP Acceptance Exit Gate)
-* **Status:** `BLOCKED BY PREDECESSOR (PENDING CP-02 APPROVAL)` *(Requires `CP-02` owner approval and `TC-007` completion)*
+* **Status:** `BLOCKED BY PREDECESSOR` *(`TC-007` completion required; downstream progression remains subject to the documented checkpoint gates.)*
 
 ## 2. Purpose
 * **Objective:** Implement `src/cliforge/testing.py` (`StreamHarness` and assertion helpers), perform the serialized testing export update in `src/cliforge/__init__.py`, and execute the golden-fixture, Hypothesis property-based, real OS `subprocess`, full 6-module core-boundary (`AC-PKG-03c` / `F-11`), and documentation-consistency test suites to satisfy all `CP-05` MVP acceptance criteria.

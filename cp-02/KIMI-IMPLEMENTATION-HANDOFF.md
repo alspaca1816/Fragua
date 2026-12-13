@@ -1,13 +1,14 @@
 # Kimi K3.1 Pro — CLIForge v0.1 Implementation Handoff Specification (`D8` — Reconciled)
 
 * **Target Builder:** Kimi K3.1 Pro (OpenCode / LLMTR NVIDIA Provider)
-* **Authorization Gate (`HARD STOP`):** **DO NOT START IMPLEMENTATION (`CP-03` / `TC-001`)** until the project owner explicitly confirms:
-  1. `CP-02` specification closure is approved and committed on `main`.
-  2. Kimi K3.1 Pro is explicitly authorized to exit `CP-02` and begin `CP-03` (`TC-001`).
+* **Owner Authorization (`[OWNER-APPROVED]`, 2026-12-13):** The project owner approved `CP-02` closure and explicitly authorized `CP-03`, beginning with `TC-001`.
+* **Documentation Landing Gate (`HARD STOP`):** **DO NOT START IMPLEMENTATION (`CP-03` / `TC-001`)** until this handoff, the `CP-02` closure record, and the associated documentation corrections are committed, pushed, and verified against remote `main`.
 * **Completed Decision Prerequisites (`[OWNER-RATIFIED]`):**
   1. Owner Decisions `OD-01` through `OD-04` were ratified as Option A on 2026-12-11 and are binding `v0.1` engineering constraints.
   2. `adr/ADR-0001-core-and-adapter-boundaries.md` through `adr/ADR-0010-development-and-quality-toolchain.md` carry status **`Accepted`**.
-  3. These completed prerequisites do not themselves authorize implementation; both authorization-gate items above remain mandatory.
+  3. OD and ADR ratification remains binding and unchanged; this approval neither reopens nor replaces those decisions.
+* **Authorization Scope:** Authorization to start `CP-03` / `TC-001` does not authorize automatic execution of all subsequent Task Cards; each remains subject to its documented predecessor and checkpoint gates.
+* **Binding Baseline:** The existing architecture, accepted ADRs, ratified Owner Decisions, requirements, protocol, Task Cards, and quality gates remain binding.
 
 ---
 

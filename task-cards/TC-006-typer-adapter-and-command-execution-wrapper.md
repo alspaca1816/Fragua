@@ -5,7 +5,7 @@
 * **Title:** Typer Adapter (`CLIForge`) and Centralized Public API Export Assembly
 * **Priority:** P0 (Blocker)
 * **Target Checkpoint:** `CP-04` (Protocol Integration)
-* **Status:** `BLOCKED BY PREDECESSOR (PENDING CP-02 APPROVAL)` *(Requires `CP-02` owner approval and both `TC-003` and `TC-005` completion)*
+* **Status:** `BLOCKED BY PREDECESSOR` *(`TC-003` and `TC-005` completion required; downstream progression remains subject to the documented checkpoint gates.)*
 
 ## 2. Purpose
 * **Objective:** Implement `src/cliforge/adapters/typer.py` providing `CLIForge` and `adapt_typer` to wrap existing `typer.Typer` applications without rewriting commands or replacing Typer's parser, supporting global `--output` & `--yes`, output contracts, `stderr` errors, confirmations, and legacy backward compatibility, and serve as the centralized public export assembler for `src/cliforge/__init__.py` (`F-08`).

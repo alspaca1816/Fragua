@@ -5,7 +5,7 @@
 * **Title:** Non-Executing Command Discovery Engine (`cliforge.discovery.v1`)
 * **Priority:** P0 (Blocker)
 * **Target Checkpoint:** `CP-04` (Protocol Integration Exit Gate)
-* **Status:** `BLOCKED BY PREDECESSOR (PENDING CP-02 APPROVAL)` *(Requires `CP-02` owner approval and `TC-006` completion)*
+* **Status:** `BLOCKED BY PREDECESSOR` *(`TC-006` completion required; downstream progression remains subject to the documented checkpoint gates.)*
 
 ## 2. Purpose
 * **Objective:** Implement `src/cliforge/discovery.py`, wire eager `--cliforge-discover` into `CLIForge`, and perform the serialized discovery export update in `src/cliforge/__init__.py` (`discover_commands`, `DiscoveryDocument`, `CommandDescriptor`, `ParameterDescriptor`) so agents can inspect command hierarchies, sorted `global_options`, parameter metadata, confirmation flags, and Pydantic JSON Schemas deterministically without executing callbacks.

@@ -1,7 +1,7 @@
 # CLIForge v0.1 Dependency and Execution Plan (`D4` — Reconciled)
 
 ## 1. Execution Governance & Checkpoint Stop Conditions
-* **Pre-Implementation Gate (`HARD STOP`):** Kimi K3.1 Pro must **not** begin `TC-001` (`CP-03`) until the project owner explicitly approves and commits `CP-02` closure. The `OD-01`–`OD-04` ratification prerequisite is complete (Option A, `[OWNER-RATIFIED]`), and `ADR-0001`–`ADR-0010` are `Accepted`; these completed prerequisites do not themselves authorize implementation.
+* **Pre-Implementation Gate (`HARD STOP`):** `CP-02` closure and `CP-03` / `TC-001` are owner-approved (`[OWNER-APPROVED]`, 2026-12-13). Kimi K3.1 Pro must **not** begin `TC-001` until the updated documentation baseline and closure record are committed, pushed, and verified against remote `main`. This authorization applies to `CP-03` / `TC-001` only; `CP-04`–`CP-06` remain subject to their documented predecessor and checkpoint requirements.
 * **Binding Decision Baseline:** All task cards must implement `OD-01`–`OD-04` Option A: Linux/macOS Tier 1 with Windows Tier 2 in `v0.1`, root-and-leaf global options with leaf precedence, public Typer APIs plus structural `typing.Protocol` without standalone/private Click access, and no PyPI reservation or publication before explicit post-`CP-06` authorization.
 * **Checkpoint Stop Gates:**
   1. **`CP-03` (After Batch 1 / `TC-001`):** Package builds, local install succeeds, public root import + PEP 562 lazy-export check passes (`AC-PKG-03a`), live Python version (`>=3.11`) recorded (`ENV-01`), basic Typer smoke fixture passes (`tests/test_typer_smoke.py`), and Phase 1 quality gates (`src tests`) exit `0`.
@@ -58,9 +58,9 @@ flowchart LR
 | --- | --- | --- | --- | --- | --- |
 | **`TC-001`** | Batch 1 | None (Root) | `0` | `pyproject.toml`, `README.md` (stub), `src/cliforge/_version.py`, `src/cliforge/py.typed`, `src/cliforge/__init__.py` (initial + PEP 562), `src/cliforge/adapters/__init__.py`, `tests/__init__.py`, `tests/test_package_foundation.py`, `tests/test_typer_smoke.py` | `CP-03` |
 | **`TC-002`** | Batch 2 | `TC-001` | `1` | `src/cliforge/core.py`, `tests/test_core_streams.py` | `CP-04` |
-| **`TC-003`** | Batch 3A (Parallel with `TC-004`) | `TC-002` | `2` | `src/cliforge/output.py`, `tests/test_output_contracts.py` (**Must NOT edit `__init__.py**`) | `CP-04` |
-| **`TC-004`** | Batch 3B (Parallel with `TC-003`) | `TC-002` | `2` | `src/cliforge/exit_codes.py`, `src/cliforge/errors.py`, `tests/test_errors_and_exits.py` (**Must NOT edit `__init__.py**`) | `CP-04` |
-| **`TC-005`** | Batch 4 | `TC-004` | `3` | `src/cliforge/confirmation.py`, `tests/test_confirmation.py` (**Must NOT edit `__init__.py**`) | `CP-04` |
+| **`TC-003`** | Batch 3A (Parallel with `TC-004`) | `TC-002` | `2` | `src/cliforge/output.py`, `tests/test_output_contracts.py` (**Must NOT edit `__init__.py`**) | `CP-04` |
+| **`TC-004`** | Batch 3B (Parallel with `TC-003`) | `TC-002` | `2` | `src/cliforge/exit_codes.py`, `src/cliforge/errors.py`, `tests/test_errors_and_exits.py` (**Must NOT edit `__init__.py`**) | `CP-04` |
+| **`TC-005`** | Batch 4 | `TC-004` | `3` | `src/cliforge/confirmation.py`, `tests/test_confirmation.py` (**Must NOT edit `__init__.py`**) | `CP-04` |
 | **`TC-006`** | Batch 5 | `TC-003`, `TC-005` | `5` | `src/cliforge/adapters/typer.py`, `src/cliforge/adapters/__init__.py`, `src/cliforge/__init__.py` (centralized export assembly), `tests/test_typer_adapter.py`, `tests/test_legacy_compat.py` | `CP-04` |
 | **`TC-007`** | Batch 6 | `TC-006` | `6` | `src/cliforge/discovery.py`, `src/cliforge/adapters/typer.py` (`--cliforge-discover`), `src/cliforge/__init__.py` (discovery exports), `tests/test_discovery.py` | `CP-04` |
 | **`TC-008`** | Batch 7 | `TC-007` | `7` | `src/cliforge/testing.py`, `src/cliforge/__init__.py` (testing exports), `tests/test_conformance.py`, `tests/test_determinism_properties.py`, `tests/test_subprocess.py`, `tests/test_architecture_boundaries.py`, `tests/test_docs_consistency.py` | `CP-05` |

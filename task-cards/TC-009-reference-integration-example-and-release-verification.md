@@ -5,7 +5,7 @@
 * **Title:** Reference Typer Example, Final Documentation, CI Compatibility Matrix, and Clean-Venv Release Verification
 * **Priority:** P1 (High)
 * **Target Checkpoint:** `CP-06` (Distribution Readiness Exit Gate)
-* **Status:** `BLOCKED BY PREDECESSOR (PENDING CP-02 APPROVAL)` *(Requires `CP-02` owner approval and `TC-008` completion)*
+* **Status:** `BLOCKED BY PREDECESSOR` *(`TC-008` completion required; downstream progression remains subject to the documented checkpoint gates.)*
 
 ## 2. Purpose
 * **Objective:** Create `examples/task_runner_cli.py`, finalize `README.md`, author the proposed GitHub Actions compatibility workflow (`.github/workflows/compatibility.yml` `[PROPOSED]`) and matrix test suite (`tests/test_compatibility_matrix.py`) (`F-06`), build `sdist` and `wheel` distributions, validate metadata via `twine check`, and verify isolated wheel installation using the cross-platform Python `tempfile.TemporaryDirectory` procedure (`F-13`).

@@ -5,7 +5,7 @@
 * **Title:** Package Foundation, Build Metadata, Lazy Export Scaffold, and Typer Smoke Fixture
 * **Priority:** P0 (Blocker)
 * **Target Checkpoint:** `CP-03` (Package Foundation)
-* **Status:** `PENDING CP-02 APPROVAL` *(Decision prerequisites satisfied: `OD-01`–`OD-04` Option A are `[OWNER-RATIFIED]` and `ADR-0001`–`ADR-0010` are `Accepted`; awaiting explicit owner approval and commit of `CP-02` before starting `CP-03`.)*
+* **Status:** `OWNER-AUTHORIZED — IMPLEMENTATION HELD (DOCUMENTATION LANDING PENDING)` *(`CP-02` closure and `CP-03` / `TC-001` were approved by the project owner on 2026-12-13 `[OWNER-APPROVED]`. Do not begin implementation until the updated documentation baseline and closure record are committed, pushed, and verified against remote `main`.)*
 
 ## 2. Purpose
 * **Objective:** Execute live `CP-0` runtime verification (`ENV-01`), scaffold the installable `CLIForge` package (`src/cliforge/`), configure PEP 621 `pyproject.toml` and strict quality tools (`ruff`, `mypy --strict`, `pytest`), implement the PEP 562 `__getattr__` lazy-export foundation in `src/cliforge/__init__.py`, verify root import isolation (`AC-PKG-03a`), and execute a basic Typer integration smoke fixture (`tests/test_typer_smoke.py`) to satisfy all `CP-03` exit criteria.
@@ -26,7 +26,7 @@
 * **Out of Scope:** Implementing `core.py` (`TC-002`), `CLIForge` adapter (`TC-006`), or PyPI publishing (`OD-04`).
 
 ## 4. Dependencies
-* **Predecessor Task Cards:** None (Root task; gated on explicit owner `CP-02` approval and Step 1 `ENV-01` runtime check).
+* **Predecessor Task Cards:** None (Root task; `CP-02` closure and `CP-03` / `TC-001` are `[OWNER-APPROVED]` as of 2026-12-13. Implementation remains held until documentation landing and remote verification, followed by Step 1 `ENV-01` runtime check).
 
 ## 5. Acceptance Criteria
 1. **Given** the local builder environment (`ENV-01`), **When** `python --version` executes, **Then** Python `>=3.11` is confirmed and logged in the `CP-03` evidence report (`AC-PKG-01`).
@@ -36,6 +36,8 @@
 5. **Given** a shell at the repository root before `examples/` exists, **When** Phase 1 quality gates (`src tests`) and `python -m build && twine check dist/*` run, **Then** all exit `0` (`AC-PKG-04`, `AC-DIST-01`, `AC-DIST-02`, `AC-DIST-04`).
 
 ## 6. Validation Commands (Phase 1 — `F-10`)
+* **Operational note (TC-001; non-normative):** At execution time, follow the phase-aware command guidance in `AGENTS.md` §4 when selecting operational commands. ADR-0010's literal command strings remain part of the accepted decision record and should not be copied verbatim where they conflict with the applicable phase-aware instructions. This note clarifies TC-001 execution only; it does not amend or reopen ADR-0010.
+
 ```bash
 python --version
 uv sync --dev

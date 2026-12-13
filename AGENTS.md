@@ -47,5 +47,5 @@ Quality-gate commands must target only directories that exist at the active chec
   ```
 
 ## 5. Checkpoint Authorization Rule
-* Do not start `CP-03` (`TC-001`) until the project owner explicitly approves `CP-02`.
+* `CP-02` closure and `CP-03` (`TC-001`) are owner-approved (`[OWNER-APPROVED]`, 2026-12-13). Do not begin `TC-001` implementation until the updated documentation baseline and closure record are committed, pushed, and verified against remote `main`.
 * Pause at `CP-03` (`TC-001`), `CP-04` (`TC-007`), `CP-05` (`TC-008`), and `CP-06` (`TC-009`) to report verifiable evidence before advancing.

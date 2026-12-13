@@ -5,7 +5,7 @@
 * **Title:** Streams, Execution Configuration, and Per-Stream TTY Negotiation
 * **Priority:** P0 (Blocker)
 * **Target Checkpoint:** `CP-04` (Protocol Integration)
-* **Status:** `BLOCKED BY PREDECESSOR (PENDING CP-02 APPROVAL)` *(Requires `CP-02` owner approval and `TC-001` completion)*
+* **Status:** `BLOCKED BY PREDECESSOR` *(`TC-001` completion and its documented `CP-03` checkpoint evidence required; downstream progression remains subject to the documented checkpoint gates.)*
 
 ## 2. Purpose
 * **Objective:** Implement `src/cliforge/core.py` providing injectable `StreamSet` I/O streams, safe per-stream TTY inspection (`is_stream_tty`), `OutputMode`, `ResolvedFormat`, `ExecutionConfig`, and independent resolution of output format vs. interactive confirmation capability.

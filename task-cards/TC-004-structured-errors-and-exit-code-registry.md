@@ -5,7 +5,7 @@
 * **Title:** Structured Errors via `stderr` and Stable Exit-Code Registry
 * **Priority:** P0 (Blocker)
 * **Target Checkpoint:** `CP-04` (Protocol Integration)
-* **Status:** `BLOCKED BY PREDECESSOR (PENDING CP-02 APPROVAL)` *(Requires `CP-02` owner approval and `TC-002` completion)*
+* **Status:** `BLOCKED BY PREDECESSOR` *(`TC-002` completion required; downstream progression remains subject to the documented checkpoint gates.)*
 
 ## 2. Purpose
 * **Objective:** Implement `src/cliforge/exit_codes.py` and `src/cliforge/errors.py` defining `ExitCode`, wire `ErrorCode`, `CLIForgeError`, `ErrorEnvelope` (`cliforge.error.v1`), `SecretRedactor`, traceback suppression, duck-typed exception mapping (with reserved collision remapping), and atomic `stderr` emission.

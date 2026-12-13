@@ -5,7 +5,7 @@
 * **Title:** Output Contracts and Deterministic JSON / Human Serialization
 * **Priority:** P0 (Blocker)
 * **Target Checkpoint:** `CP-04` (Protocol Integration)
-* **Status:** `BLOCKED BY PREDECESSOR (PENDING CP-02 APPROVAL)` *(Requires `CP-02` owner approval and `TC-002` completion)*
+* **Status:** `BLOCKED BY PREDECESSOR` *(`TC-002` completion required; downstream progression remains subject to the documented checkpoint gates.)*
 
 ## 2. Purpose
 * **Objective:** Implement `src/cliforge/output.py` providing `OutputContract`, Pydantic v2 return-value validation, atomic canonical `cliforge.result.v1` JSON serialization, `HumanRenderer` rendering, ASCII ESC escaping (`\u001b`), and clean `BrokenPipeError` handling.

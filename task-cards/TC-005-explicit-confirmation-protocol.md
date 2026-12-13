@@ -5,7 +5,7 @@
 * **Title:** Explicit Confirmation Protocol and `--yes` Enforcement
 * **Priority:** P0 (Blocker)
 * **Target Checkpoint:** `CP-04` (Protocol Integration)
-* **Status:** `BLOCKED BY PREDECESSOR (PENDING CP-02 APPROVAL)` *(Requires `CP-02` owner approval and `TC-004` completion)*
+* **Status:** `BLOCKED BY PREDECESSOR` *(`TC-004` completion required; downstream progression remains subject to the documented checkpoint gates.)*
 
 ## 2. Purpose
 * **Objective:** Implement `src/cliforge/confirmation.py` providing `ConfirmationSpec` and `enforce_confirmation(...)` so designated commands require explicit user confirmation interactively (via `stderr`/`stdin`) or `--yes` non-interactively before side effects run.

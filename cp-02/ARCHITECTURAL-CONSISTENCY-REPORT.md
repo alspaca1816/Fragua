@@ -2,14 +2,14 @@
 
 * **Checkpoint:** `CP-02`
 * **Date:** 2026-12-10
-* **Last Updated:** 2026-12-11
+* **Last Updated:** 2026-12-13
 * **Scope:** Cross-document consistency verification across `AGENTS.md`, `docs/ARCHITECTURE.md`, `docs/CLI_PROTOCOL.md`, `docs/COMPATIBILITY.md`, `docs/REQUIREMENTS.md`, `docs/ACCEPTANCE_CRITERIA.md`, `docs/IMPLEMENTATION_PLAN.md`, `docs/TESTING.md`, `adr/ADR-0001`–`ADR-0010`, `cp-02/*`, `task-cards/TC-001`–`TC-009`, and `tests/fixtures/*.golden.json`.
 
 ---
 
 ## 1. Governance & Evidence Boundary (`OBS-03`)
 * **Owner-Ratified ADR Status (`[OWNER-CONFIRMED]`):** `adr/ADR-0001` through `adr/ADR-0010` carry status **`Accepted`** and are binding architectural decisions.
-* **Owner-Ratified Decisions (`[OWNER-RATIFIED]`):** `OD-01` through `OD-04` were ratified as Option A on 2026-12-11 and are binding `v0.1` engineering constraints. `CP-03` still requires explicit owner approval and commit of `CP-02` plus explicit implementation authorization.
+* **Owner-Ratified Decisions (`[OWNER-RATIFIED]`):** `OD-01` through `OD-04` were ratified as Option A on 2026-12-11 and are binding `v0.1` engineering constraints. `CP-02` closure and `CP-03` / `TC-001` were separately approved on 2026-12-13 (`[OWNER-APPROVED]`). `TC-001` implementation awaits documentation landing and remote baseline verification; `CP-04`–`CP-06` remain predecessor- and checkpoint-gated.
 * **Unverified Runtime/CI Evidence (`[UNVERIFIED]`):** Live Python/toolchain versions (`ENV-01`) and GitHub Actions compatibility matrix execution (`F-06`) remain unexecuted until `CP-03` and `CP-06`. Ratification is policy evidence, not execution evidence.
 
 ---
