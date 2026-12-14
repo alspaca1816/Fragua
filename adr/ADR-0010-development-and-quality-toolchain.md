@@ -58,6 +58,8 @@ From the repository root, synchronize the project environment and its PEP 735 de
 uv sync --dev
 ```
 
+> **Warning — exact environment synchronization:** `uv sync` performs *exact* synchronization by default. It installs the project's resolved dependencies and its development group, and (when a build system is configured) installs the project itself as an editable package. It then removes any packages from the target environment that are not selected by the resolved project environment — including unrelated packages a developer may have installed manually into an existing project virtual environment. Inspect the existing environment before running exact synchronization. To retain extraneous packages, use `uv sync --inexact --dev`; note that packages conflicting with the project's resolved dependencies may still be removed. The `--no-install-project` flag skips installation of the current project itself, but it does **not** disable exact synchronization and does **not** prevent removal of extraneous packages. Neither `--inexact` nor `--no-install-project` is an environment backup or a complete preservation guarantee.
+
 Execute quality gates, tests, and packaging checks through `uv run`, for example:
 
 ```bash
@@ -65,11 +67,38 @@ uv run ruff check src tests examples
 uv run ruff format --check src tests examples
 uv run mypy --strict src tests examples
 uv run pytest --cov=cliforge --cov-report=term-missing
-uv run python -m build
-uv run twine check <built-artifact-paths>
+uv run python -m build && uv run twine check dist/*
 ```
 
 Under UV's default dependency-group behavior, the `dev` group is included during both `uv sync` and `uv run`. The primary explicit synchronization command remains `uv sync --dev`.
+
+The `src tests examples` command forms above are the complete Phase 2 (`TC-009` / `CP-06`) examples. During Phase 1 (`TC-001` through `TC-008`, before `examples/` exists), run Ruff and mypy against `src tests` only, following the phase-aware quality gates in `AGENTS.md` §4 and `docs/TESTING.md` §1. The pytest command remains unchanged.
+
+#### Lockfile Policy
+
+`uv.lock` is the project's committed dependency-resolution lockfile. It records the exact resolved versions for the UV-managed project environment. The following commands are run from the repository root after `pyproject.toml` is created and finalized during `TC-001`:
+
+```bash
+uv lock
+```
+
+```bash
+uv lock --check
+```
+
+```bash
+uv sync --locked --dev
+```
+
+1. Generate or update the lockfile with UV after `pyproject.toml` is created and finalized during `TC-001` (`uv lock`).
+2. Validate lockfile freshness with `uv lock --check`.
+3. Synchronize the development environment against the checked lock with `uv sync --locked --dev`.
+4. Never manually author or edit `uv.lock`; it must always be generated and updated using UV and kept in synchronization with `pyproject.toml`.
+5. Commit `uv.lock` to version control together with the project dependency metadata through the project owner's normal manual commit process. Do not commit the lockfile before `pyproject.toml` has been established.
+6. The `--locked` form is an explicit lock-consistency validation and synchronization form; `uv sync --dev` remains the ordinary primary developer workflow.
+7. The pip fallback is an independent resolver path: it does **not** consume or reproduce `uv.lock`. Pip resolves its own dependency set and may produce versions different from the UV-locked environment.
+
+A correct, up-to-date lockfile does not prevent `uv sync` from removing extraneous packages under exact synchronization; the exact-synchronization warning above remains independently applicable.
 
 ### Non-uv Installation Fallback (`pip >= 25.1`)
 
@@ -149,6 +178,13 @@ if ($LASTEXITCODE -ne 0) {
 
 if ($LASTEXITCODE -ne 0) {
     throw "Unable to verify the virtual-environment Python interpreter."
+}
+
+# Enforce the project's minimum Python version using the selected interpreter.
+& $VenvPython -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)'
+
+if ($LASTEXITCODE -ne 0) {
+    throw "The selected interpreter does not satisfy the required Python >= 3.11."
 }
 
 & $VenvPython -m pip --version
@@ -256,6 +292,12 @@ fi
     exit 1
 }
 
+# Enforce the project's minimum Python version using the selected interpreter.
+"$VENV_PYTHON" -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)' || {
+    echo "The selected interpreter does not satisfy the required Python >= 3.11." >&2
+    exit 1
+}
+
 "$VENV_PYTHON" -m pip --version || {
     echo "pip is unavailable in the selected virtual environment." >&2
     exit 1
@@ -311,9 +353,11 @@ Both installations require an available package index or a local cache/wheelhous
 * Configured in `TC-001` (`pyproject.toml`).
 
 ## References
-* `AGENTS.md` Section 7
+* `AGENTS.md` §4 (Phase-Aware Quality Gates)
 * `docs/TESTING.md`
+* UV locking and synchronization: `https://docs.astral.sh/uv/concepts/projects/sync/`
+* UV project layout and lockfiles: `https://docs.astral.sh/uv/concepts/projects/layout/`
 
 ## Amendment History
 
-* **2026-12-13 — Owner-Authorized Amendment (`A-01 Option B`, `[OWNER-APPROVED]`):** Formalized the seven development and quality-assurance tools already identified in this ADR (`ruff`, `mypy`, `pytest`, `pytest-cov`, `hypothesis`, `build`, and `twine`) under PEP 735 `[dependency-groups].dev`, replacing the ADR's former statement that scoped these tools under `[project.optional-dependencies] dev`. The original ADR identified the tools by responsibility but did not define a TOML dependency list or specify version constraints; no version constraints were inferred or invented. Retained `uv sync --dev` and `uv run ...` as the primary workflow and replaced the obsolete `python -m pip install -e ".[dev]"` fallback with the non-UV pip `>=25.1` dependency-group workflow (`python -m pip install --group dev` followed by `python -m pip install -e .`). Original `Accepted` status and acceptance history preserved.
+* **2026-12-13 — Owner-Authorized Amendment (`A-01 Option B`, `[OWNER-APPROVED]`):** Formalized the seven development and quality-assurance tools already identified in this ADR (`ruff`, `mypy`, `pytest`, `pytest-cov`, `hypothesis`, `build`, and `twine`) under PEP 735 `[dependency-groups].dev`, replacing the ADR's former statement that scoped these tools under `[project.optional-dependencies] dev`. The original ADR identified the tools by responsibility but did not define a TOML dependency list or specify version constraints; no version constraints were inferred or invented. Retained `uv sync --dev` and `uv run ...` as the primary workflow and replaced the obsolete `python -m pip install -e ".[dev]"` fallback with the non-UV pip `>=25.1` dependency-group workflow (`python -m pip install --group dev` followed by `python -m pip install -e .`). Original `Accepted` status and acceptance history preserved. This Amendment History entry is the canonical repository record of the project owner's authorization of A-01 Option B on 2026-12-13. No duplicate authorization record is required in the CP-02 risk and decision register.
