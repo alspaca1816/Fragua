@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import sys
@@ -81,9 +82,34 @@ def test_unknown_attribute_uses_module_getattr() -> None:
 
 def test_root_import_isolation_in_fresh_subprocess() -> None:
     code = """
+import os
 import sys
+from pathlib import Path
+
 import cliforge
 import cliforge.adapters
+
+assert sys.flags.isolated == 1, "child interpreter must run in isolated mode"
+assert sys.flags.dont_write_bytecode == 1, "child interpreter must not write bytecode"
+
+repository_root = Path(sys.argv[1])
+expected_package = repository_root / "src" / "cliforge" / "__init__.py"
+expected_adapters = repository_root / "src" / "cliforge" / "adapters" / "__init__.py"
+
+
+def normalize(path: object) -> str:
+    return os.path.normcase(str(Path(str(path)).resolve()))
+
+
+assert cliforge.__file__ is not None, "cliforge must be imported from a file"
+assert cliforge.adapters.__file__ is not None, "cliforge.adapters must be imported from a file"
+assert normalize(cliforge.__file__) == normalize(expected_package), (
+    f"cliforge imported from {cliforge.__file__!r}, expected {str(expected_package)!r}"
+)
+assert normalize(cliforge.adapters.__file__) == normalize(expected_adapters), (
+    f"cliforge.adapters imported from {cliforge.adapters.__file__!r}, "
+    f"expected {str(expected_adapters)!r}"
+)
 
 assert cliforge.__version__ == "0.1.0"
 assert cliforge.__all__ == ["__version__"]
@@ -92,9 +118,21 @@ assert "typer" not in sys.modules
 assert "click" not in sys.modules
 """
     with tempfile.TemporaryDirectory() as temporary_directory:
+        temporary_path = Path(temporary_directory)
+        shadow_package = temporary_path / "cliforge"
+        shadow_package.mkdir()
+        (shadow_package / "__init__.py").write_text(
+            'raise RuntimeError("shadow cliforge package must never be imported")\n',
+            encoding="utf-8",
+        )
+
+        environment = os.environ.copy()
+        environment["PYTHONPATH"] = str(temporary_path)
+
         result = subprocess.run(
-            [sys.executable, "-c", code],
+            [sys.executable, "-I", "-B", "-c", code, str(ROOT.resolve())],
             cwd=temporary_directory,
+            env=environment,
             capture_output=True,
             check=False,
             text=True,
