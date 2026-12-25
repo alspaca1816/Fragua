@@ -111,3 +111,13 @@ uv run python -m build && uv run twine check dist/*
 
 * **`TC-001` implementation status:** `IMPLEMENTED — INDEPENDENTLY REVIEWED — AWAITING CP-03 GOVERNANCE CLOSEOUT`.
 * **`CP-03` checkpoint status:** **OPEN.** Completion of `TC-001` implementation and review does not close `CP-03`; checkpoint closure remains a separate governance action. No later task card is authorized by this record.
+
+### 7.6 Owner acceptance — TC-001 documentation remediation
+
+* **Owner acceptance:** The Project Owner explicitly accepts the TC-001 documentation remediation on 2026-12-25 (`America/Bogota`).
+* **Independent re-review:** Acceptance follows the targeted independent re-review by Gemini Hydrogen 4.1 Flash (Hy4.1 Flash) via Vercel AI Gateway, with verdict `APPROVED — READY FOR OWNER ACCEPTANCE`.
+* **Accepted baseline:** The accepted documentation contents are those reviewed at commit `caec580f8da5d0a9c29c1adec334241eee5782f0`.
+* **Finding disposition:** `R-01`: CLOSED. `R-02`: CLOSED. `I-01`: CLOSED. `INFO-01`: acknowledged as a non-blocking archival recommendation. `INFO-02`: acknowledged as a non-blocking wording-clarity observation.
+* **`INFO-01` (non-blocking):** Recommends preserving the original full `TC-001` review and `F-01` targeted-review reports in the `CP-03` governance record. This record makes no claim that those reports have been archived; their archival presence is not verified here.
+* **`INFO-02` (non-blocking):** Identifies an ambiguous trailing evidence label in the compatibility-limitation wording. The Project Owner accepts this observation as non-blocking for the remediation; the wording is not claimed to have been corrected.
+* **Scope and checkpoint status:** This acceptance applies only to the TC-001 documentation remediation reviewed at the stated baseline. `CP-03` remains **OPEN** and requires a separate Project Owner governance decision. This acceptance does not authorize `TC-002` or any later Task Card, and implies no implementation, publishing, or future-phase authorization. The `TC-001` implementation status remains `IMPLEMENTED — INDEPENDENTLY REVIEWED — AWAITING CP-03 GOVERNANCE CLOSEOUT`.
