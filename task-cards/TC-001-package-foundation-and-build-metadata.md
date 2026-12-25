@@ -5,7 +5,7 @@
 * **Title:** Package Foundation, Build Metadata, Lazy Export Scaffold, and Typer Smoke Fixture
 * **Priority:** P0 (Blocker)
 * **Target Checkpoint:** `CP-03` (Package Foundation)
-* **Status:** `IMPLEMENTED — INDEPENDENTLY REVIEWED — AWAITING CP-03 GOVERNANCE CLOSEOUT` *(`CP-02` closure and `CP-03` / `TC-001` were approved by the project owner on 2026-12-13 `[OWNER-APPROVED]`; the documentation landing was verified at `1317243ebe7899174a714a7b507ac69b317433fd`. The builder kickoff was issued, implementation completed at `49e89b84890fa14c492f9b058519ade069196a77`, and the `F-01` correction landed at `68c6c7a21309e715f8777862896f245222aaccc7`. `CP-03` itself remains open pending governance closeout; see §7.)*
+* **Status:** `IMPLEMENTED — INDEPENDENTLY REVIEWED — CP-03 CLOSED (OWNER-APPROVED)` *(`CP-02` closure and `CP-03` / `TC-001` were approved by the project owner on 2026-12-13 `[OWNER-APPROVED]`; the documentation landing was verified at `1317243ebe7899174a714a7b507ac69b317433fd`. The builder kickoff was issued, implementation completed at `49e89b84890fa14c492f9b058519ade069196a77`, and the `F-01` correction landed at `68c6c7a21309e715f8777862896f245222aaccc7`. `CP-03` was closed by the Project Owner on 2026-12-25 `[OWNER-APPROVED]` under `D-01`; see `cp-03/CP-03-CLOSURE-RECORD.md`. `CP-03` closure does not authorize `TC-002` or any later Task Card.)*
 
 ## 2. Purpose
 * **Objective:** Execute live `CP-0` runtime verification (`ENV-01`), scaffold the installable `CLIForge` package (`src/cliforge/`), configure PEP 621 `pyproject.toml` and strict quality tools (`ruff`, `mypy --strict`, `pytest`), implement the PEP 562 `__getattr__` lazy-export foundation in `src/cliforge/__init__.py`, verify root import isolation (`AC-PKG-03a`), and execute a basic Typer integration smoke fixture (`tests/test_typer_smoke.py`) to satisfy all `CP-03` exit criteria.
@@ -109,8 +109,9 @@ uv run python -m build && uv run twine check dist/*
 
 ### 7.5 Checkpoint status
 
-* **`TC-001` implementation status:** `IMPLEMENTED — INDEPENDENTLY REVIEWED — AWAITING CP-03 GOVERNANCE CLOSEOUT`.
-* **`CP-03` checkpoint status:** **OPEN.** Completion of `TC-001` implementation and review does not close `CP-03`; checkpoint closure remains a separate governance action. No later task card is authorized by this record.
+* **`TC-001` implementation status:** `IMPLEMENTED — INDEPENDENTLY REVIEWED — CP-03 CLOSED (OWNER-APPROVED)`.
+* **`CP-03` checkpoint status:** **`CP-03 CLOSED — OWNER-APPROVED`** by Project Owner decision `D-01` dated 2026-12-25 (`America/Bogota`), based on accepted evidence baseline `7ec4a24b4170a95534e6e138c58b166cb761d772`. Canonical closure record: `cp-03/CP-03-CLOSURE-RECORD.md` (decision `D-02`). `CP-03` closure applies only to `CP-03` / `TC-001` and does not authorize `TC-002` or any later Task Card.
+* **Historical status note:** §7.6 records the earlier 2026-12-25 owner acceptance of the documentation remediation, at which time `CP-03` remained open pending a separate Project Owner governance decision. That historical record is preserved unchanged; the subsequent `D-01` closure is recorded above and in `cp-03/CP-03-CLOSURE-RECORD.md`.
 
 ### 7.6 Owner acceptance — TC-001 documentation remediation
 
