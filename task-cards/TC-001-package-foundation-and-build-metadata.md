@@ -5,7 +5,7 @@
 * **Title:** Package Foundation, Build Metadata, Lazy Export Scaffold, and Typer Smoke Fixture
 * **Priority:** P0 (Blocker)
 * **Target Checkpoint:** `CP-03` (Package Foundation)
-* **Status:** `OWNER-AUTHORIZED — DOCUMENTATION LANDING VERIFIED; READY FOR BUILDER KICKOFF` *(`CP-02` closure and `CP-03` / `TC-001` were approved by the project owner on 2026-12-13 `[OWNER-APPROVED]`; the documentation landing was verified at `1317243ebe7899174a714a7b507ac69b317433fd`. The approved builder kickoff has not yet been issued, and implementation has not started.)*
+* **Status:** `IMPLEMENTED — INDEPENDENTLY REVIEWED — AWAITING CP-03 GOVERNANCE CLOSEOUT` *(`CP-02` closure and `CP-03` / `TC-001` were approved by the project owner on 2026-12-13 `[OWNER-APPROVED]`; the documentation landing was verified at `1317243ebe7899174a714a7b507ac69b317433fd`. The builder kickoff was issued, implementation completed at `49e89b84890fa14c492f9b058519ade069196a77`, and the `F-01` correction landed at `68c6c7a21309e715f8777862896f245222aaccc7`. `CP-03` itself remains open pending governance closeout; see §7.)*
 
 ## 2. Purpose
 * **Objective:** Execute live `CP-0` runtime verification (`ENV-01`), scaffold the installable `CLIForge` package (`src/cliforge/`), configure PEP 621 `pyproject.toml` and strict quality tools (`ruff`, `mypy --strict`, `pytest`), implement the PEP 562 `__getattr__` lazy-export foundation in `src/cliforge/__init__.py`, verify root import isolation (`AC-PKG-03a`), and execute a basic Typer integration smoke fixture (`tests/test_typer_smoke.py`) to satisfy all `CP-03` exit criteria.
@@ -29,7 +29,7 @@
 * **Out of Scope:** Implementing `core.py` (`TC-002`), `CLIForge` adapter (`TC-006`), or PyPI publishing (`OD-04`).
 
 ## 4. Dependencies
-* **Predecessor Task Cards:** None (Root task; `CP-02` closure and `CP-03` / `TC-001` are `[OWNER-APPROVED]` as of 2026-12-13. The documentation landing is verified at `1317243ebe7899174a714a7b507ac69b317433fd` (project-owner verification, 2026-12-13). Implementation begins only after the approved builder kickoff, followed by Step 1 `ENV-01` runtime check).
+* **Predecessor Task Cards:** None (Root task; `CP-02` closure and `CP-03` / `TC-001` are `[OWNER-APPROVED]` as of 2026-12-13. The documentation landing is verified at `1317243ebe7899174a714a7b507ac69b317433fd` (project-owner verification, 2026-12-13). The approved builder kickoff was issued, the `ENV-01` runtime check was executed, and implementation is complete; see §7 for the implementation and review record).
 
 ## 5. Acceptance Criteria
 1. **Given** the local builder environment (`ENV-01`), **When** `python --version` executes, **Then** Python `>=3.11` is confirmed and logged in the `CP-03` evidence report (`AC-PKG-01`).
@@ -39,10 +39,10 @@
 5. **Given** a shell at the repository root before `examples/` exists, **When** Phase 1 quality gates (`src tests`) and `python -m build && twine check dist/*` run, **Then** all exit `0` (`AC-PKG-04`, `AC-DIST-01`, `AC-DIST-02`, `AC-DIST-04`).
 6. **Given** the finalized `pyproject.toml`, **When** `uv lock` runs, **Then** `uv.lock` is created; `uv lock --check` exits `0`; and `uv sync --locked --dev` confirms that the lockfile is compatible with the finalized project metadata and `dev` group. `uv.lock` is reported as a generated artifact requiring the project owner's manual commit (`AC-PKG-01`).
 
-* **Note (non-normative):** The dependency-group and metadata assertions in criterion 2 are intended to be implemented in `tests/test_package_foundation.py` using the Python standard-library `tomllib` (Python `>=3.11`). This documentation correction does not create that test file.
+* **Note (non-normative):** The dependency-group and metadata assertions in criterion 2 are implemented in `tests/test_package_foundation.py` using the Python standard-library `tomllib` (Python `>=3.11`). Per-criterion execution evidence is recorded in §7.3.
 
 ## 6. Validation Commands (Phase 1 — `F-10`)
-* **Operational note (TC-001; non-normative):** At execution time, follow the phase-aware command guidance in `AGENTS.md` §4 when selecting operational commands. ADR-0010's literal command strings remain part of the accepted decision record and should not be copied verbatim where they conflict with the applicable phase-aware instructions. This note clarifies TC-001 execution only; it does not amend or reopen ADR-0010.
+* **Operational note (TC-001; non-normative):** At execution time, follow the phase-aware command guidance in `AGENTS.md` §4 when selecting operational commands. ADR-0010's literal command strings remain part of the accepted decision record and should not be copied verbatim where they conflict with the applicable phase-aware instructions. This note clarifies TC-001 execution only; it does not amend or reopen ADR-0010. Shell chaining portability (for example PowerShell 5.1 not supporting `&&`) remains an operational documentation concern (`N-03`); the accepted ADR command strings are unchanged.
 
 ```bash
 python --version
@@ -57,3 +57,57 @@ uv run python -m build && uv run twine check dist/*
 ```
 
 * **Generated-artifact retention:** Retain the generated `uv.lock` in the working tree for project-owner review. No Git staging, commit, push, or history operation is authorized.
+
+## 7. Implementation and Review Record (`CP-03`; `TC-001`)
+
+* **Evidence classification:** `BE` = Builder Evidence: operation or command executed by the Builder, supported by the Builder's report. `SV` = Source Verified: inspected source code or configuration establishes the stated property. `RV` = Repository Verified: the Git repository, committed files, hashes, or repository state establishes the stated property. `EV` = Execution Verified: the independent reviewer actually executed the relevant operation and observed its result. `EV` is not used merely because a command has an execution result in the Builder report. Where both Builder and reviewer execution exist, both are identified separately and each result is attributed to its actor. The targeted `F-01` re-review was scoped to the corrected test and did not repeat the full `TC-001` review.
+
+### 7.1 Implementation
+
+* **Builder kickoff and implementation:** Issued and completed. The owner-reviewed implementation commit is `49e89b84890fa14c492f9b058519ade069196a77` (`RV`).
+* **Created artifacts:** `pyproject.toml`, `README.md` (initial package stub), `src/cliforge/_version.py`, `src/cliforge/py.typed`, `src/cliforge/__init__.py`, `src/cliforge/adapters/__init__.py`, `tests/__init__.py`, `tests/test_package_foundation.py`, and `tests/test_typer_smoke.py` (`RV`).
+* **Generated lockfile:** `uv.lock` was generated by UV during Builder implementation (`BE`) and was not manually authored or edited (`SV`); the committed lockfile and its commit history are repository-verified (`RV`). It was manually committed by the project owner as part of the initial implementation (`RV`). The generated-artifact policy in §3 and §6 remains in force: the lockfile is never hand-edited.
+* **Runtime and dependency versions at execution:** Builder-reported Python `3.14.5`, UV `0.13.15`, Pydantic `2.14.4`, Typer `0.29.3` (`BE`). The independent review environment also reported Python `3.14.5` (`EV`, reviewer-observed environment). Locked Pydantic `2.14.4` and Typer `0.29.3` in committed `uv.lock` are repository-verified (`RV`).
+* **Compatibility limitation:** Python `3.14.5` satisfies the `requires-python >= 3.11` metadata but is outside the ratified `OD-01` Tier-1 baseline (`3.11`–`3.13` on `ubuntu-latest` / `macos-latest`). This execution therefore establishes neither Tier-1 Python-version compatibility nor Linux/macOS compatibility; Tier-1 matrix evidence remains future `CP-06` / CI work (`BE`).
+
+### 7.2 Independent review history
+
+* **Full `TC-001` review (`GLM-5.4`):** Verdict `APPROVED` (`SV` for independent source inspection; `EV` for reviewer-reproduced execution checks). All six acceptance criteria passed; no `P0`, `P1`, or `P2` findings were raised; one `P3` finding (`F-01`) was identified in the original import-isolation test; observations `I-01`–`I-08` were recorded. The reviewer independently inspected the repository and reproduced the relevant packaging, metadata, test, and quality-gate evidence; distribution build and Twine checks passed; no publishing occurred.
+* **`F-01` finding:** The original `test_root_import_isolation_in_fresh_subprocess()` inherited the parent environment, did not use Python isolated mode, and did not verify the origin of the imported `cliforge` package, so an inherited `PYTHONPATH` could have caused the subprocess to test a different package (`SV`).
+* **`F-01` correction:** Owner-authorized and implemented only in `tests/test_package_foundation.py` (`RV`). The corrected test runs the child with `-I` and `-B`, asserts `sys.flags.isolated` and `sys.flags.dont_write_bytecode`, verifies the actual origins of `cliforge` and `cliforge.adapters` against `<repository-root>/src/cliforge/`, and supplies a hostile shadow `cliforge` package through the child's working directory and `PYTHONPATH`; all prior root-import assertions are preserved. `-B` must remain because `-I` alone does not prevent bytecode writes (`SV`).
+* **Targeted `F-01` re-review (`GLM-5.4`):** Verdict `F-01 RESOLVED — READY FOR OWNER ACCEPTANCE` (`SV` for independent source inspection; `EV` for reviewer-executed controls and test runs). Evidence included independent source inspection, positive and negative hostile-import controls, reproduction of the original false positive, `4` package-foundation tests passed, `1` Typer smoke test passed, full suite `5 passed` at `85%` coverage, Ruff check and format check passed, `mypy --strict` passed, PowerShell 5.1 targeted execution passed, and no `P0`–`P3` findings. The owner subsequently accepted the correction.
+* **Final correction commit:** `68c6c7a21309e715f8777862896f245222aaccc7` — `test: harden package import isolation against shadowing`; exactly one file changed (`tests/test_package_foundation.py`, `39` insertions, `1` deletion); owner-created, pushed, and checked against local `origin/main` and the live remote (`RV`).
+
+### 7.3 Acceptance-criterion evidence
+
+| Criterion | Evidence | Classification |
+|---|---|---|
+| 1 — `ENV-01` Python `>=3.11` (`AC-PKG-01`) | Builder report: `python --version` reported `Python 3.14.5`; independent review environment likewise reported Python `3.14.5`; `pyproject.toml` declares `requires-python = ">=3.11"` | Builder report: `BE`; reviewer-observed environment: `EV`; source metadata: `SV` |
+| 2 — `pyproject.toml` metadata and `dev` group (`AC-PKG-01`) | Source inspection of `pyproject.toml` and `tests/test_package_foundation.py::test_project_metadata`, which asserts name, `requires-python`, Hatchling backend, exactly two runtime dependencies, absence of `[project.scripts]`, and the exact seven-name PEP 735 `dev` group with `uv` excluded; Builder run passed; independent reviewer reproduced the execution | `SV`; Builder run: `BE`; reviewer reproduction: `EV` |
+| 3 — root import isolation (`AC-PKG-02`, `AC-PKG-03a`) | Source inspection of `test_package_structure`, `test_unknown_attribute_uses_module_getattr`, and the hardened `test_root_import_isolation_in_fresh_subprocess`, which checks repository package origins and that neither `typer` nor `click` appears in `sys.modules`; Builder run passed; independent reviewer reproduced the execution | `SV`; Builder run: `BE`; reviewer reproduction: `EV` |
+| 4 — Typer smoke fixture (`FR-001`) | Source inspection of `tests/test_typer_smoke.py` (minimal `typer.Typer()` app executed via public `CliRunner`, asserting exit code `0`); Builder report: `pytest tests/test_typer_smoke.py` → `1 passed`; independent reviewer reproduced `1` Typer smoke test passed | `SV`; Builder run: `BE`; reviewer reproduction: `EV` |
+| 5 — Phase 1 gates and distribution checks (`AC-PKG-04`, `AC-DIST-01`, `AC-DIST-02`, `AC-DIST-04`) | Source inspection of `pyproject.toml` (`src/cliforge` wheel package and `py.typed`) and gate commands; Builder report: Phase 1 gates (`ruff check`, `ruff format --check`, `mypy --strict`, `pytest --cov`) exited `0`, `python -m build` produced a wheel and sdist, `twine check dist/*` passed both, and the wheel contained `cliforge/py.typed` and no `tests/` or `examples/`; independent reviewer reproduced the relevant metadata, test, and quality-gate evidence, and distribution build and Twine checks passed | `SV`; Builder execution: `BE`; reviewer reproduction: `EV` |
+| 6a — lockfile workflow: `uv lock` generation (`AC-PKG-01`) | Builder report: `uv lock` resolved `57` packages and created `uv.lock`; committed `uv.lock` exists in commit `49e89b84890fa14c492f9b058519ade069196a77`. The independent reviewer did not generate the lockfile | Builder execution: `BE`; committed lockfile existence/history: `RV`; no `EV` |
+| 6b — lockfile workflow: `uv lock --check` (`AC-PKG-01`) | Builder report: `uv lock --check` exited `0` before and after sync (`BE`); the earlier full independent `TC-001` review independently executed `uv lock --check` and recorded it as passing (`EV`) | Builder execution: `BE`; independent reviewer execution: `EV` |
+| 6c — lockfile workflow: `uv sync --locked --dev` (`AC-PKG-01`) | Builder report: `uv sync --locked --dev` completed and installed `cliforge==0.1.0` (`BE`). The independent reviewer explicitly did not execute `uv sync`, so synchronization remains Builder Evidence only; no `EV` applies | Builder execution: `BE`; independent execution: none (`NOT INDEPENDENTLY VERIFIED` for synchronization) |
+| 6d — lockfile workflow: committed lockfile and resolved versions (`AC-PKG-01`) | Committed `uv.lock`, its commit history in `49e89b84890fa14c492f9b058519ade069196a77`, and locked `pydantic 2.14.4` / `typer 0.29.3`; `pyproject.toml` metadata and dependency declarations | Repository state and resolved versions: `RV`; source metadata/dependency declarations: `SV` |
+
+* **Coverage limitation (`I-02`):** The reported `85%` coverage leaves `src/cliforge/__init__.py` lines `25`–`26` (the future lazy-resolution branch) uncovered. This is expected at `CP-03` because the lazy-export registry is intentionally empty; lazy-resolution behavior is exercised by later task cards. This is not a defect and does not expand `TC-001` scope.
+* **Test-mechanism distinction (`I-03`):** `test_unknown_attribute_uses_module_getattr` exercises the module-level `__getattr__` fallback through an unknown attribute, while the sibling subprocess test exercises import isolation and package origin. They are distinct mechanisms and are not interchangeable.
+
+### 7.4 Informational and deferred observations
+
+* **`I-01`:** Obsolete implementation-baseline references in `TC-001` and `docs/TESTING.md` are corrected by this documentation closeout.
+* **`I-04`:** No claim is made that Click is independently installed; Typer `0.29.x` vendors Click, and the isolation assertion checks only that bare `import cliforge` does not load `click`.
+* **`I-05`:** Packaging hygiene items (`.gitignore`, sdist inclusion of governance material, CRLF behavior) are deferred considerations for the appropriate later packaging task; no packaging configuration or `.gitignore` is changed here.
+* **`I-06`:** License and author metadata remain a later packaging consideration; no metadata is invented here.
+* **`I-07`:** Stale `TC-001` and `docs/TESTING.md` statements are resolved by this task.
+* **`I-08`:** Historical commit messages are not rewritten.
+* **`N-01`:** Existing dangling ADR references are informational; `ADR-0010` is not edited.
+* **`N-02`:** Stale `dist/*` artifacts can affect distribution checks; this remains a future operational consideration, and the build process is unchanged.
+* **`N-03`:** Shell `&&` portability remains an operational documentation concern; accepted ADR command strings and phase-aware guidance are unchanged.
+
+### 7.5 Checkpoint status
+
+* **`TC-001` implementation status:** `IMPLEMENTED — INDEPENDENTLY REVIEWED — AWAITING CP-03 GOVERNANCE CLOSEOUT`.
+* **`CP-03` checkpoint status:** **OPEN.** Completion of `TC-001` implementation and review does not close `CP-03`; checkpoint closure remains a separate governance action. No later task card is authorized by this record.
