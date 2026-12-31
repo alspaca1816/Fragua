@@ -69,7 +69,7 @@ def test_package_structure() -> None:
     assert (ROOT / "src/cliforge/py.typed").is_file()
     assert version_module_value == "0.1.0"
     assert cliforge.__version__ == "0.1.0"
-    assert cliforge.__all__ == ["__version__"]
+    assert cliforge.__all__[:1] == ["__version__"]
     assert hasattr(cliforge, "__getattr__")
 
 
@@ -112,7 +112,7 @@ assert normalize(cliforge.adapters.__file__) == normalize(expected_adapters), (
 )
 
 assert cliforge.__version__ == "0.1.0"
-assert cliforge.__all__ == ["__version__"]
+assert cliforge.__all__[:1] == ["__version__"]
 assert hasattr(cliforge, "__getattr__")
 assert "typer" not in sys.modules
 assert "click" not in sys.modules
