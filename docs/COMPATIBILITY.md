@@ -11,7 +11,7 @@ This document strictly separates **declared compatibility constraints**, the **i
 * **Python Runtime (`pyproject.toml`):** `requires-python = ">=3.11"` (`[APPROVED]`). Python `<3.11` (`3.8`, `3.9`, `3.10`) is explicitly unsupported.
 * **Core Runtime Dependencies (`[APPROVED]` / `OD-03` Option A `[OWNER-RATIFIED]`):**
   * `pydantic >= 2.5.3, < 3.0.0`
-  * `typer >= 0.29.2, < 1.0.0`
+  * `typer==0.29.3`
   * Zero standalone `click` dependency (`OD-03` Option A `[OWNER-RATIFIED]`: supported public Typer APIs + structural `typing.Protocol` duck-typing; no private `typer._click` imports).
 * **Text & Stream Encoding Contract (`[APPROVED]`):** All JSON protocol outputs use explicit UTF-8 encoding and LF (`\n`) line endings independent of host `os.linesep` or OS locale defaults.
 

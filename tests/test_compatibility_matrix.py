@@ -46,7 +46,7 @@ TIER1_PYTHONS = ("3.11", "3.12", "3.13")
 EXPECTED_REQUIRES_PYTHON = ">=3.11"
 EXPECTED_DEPENDENCIES = [
     "pydantic>=2.5.3,<3.0.0",
-    "typer>=0.29.2,<1.0.0",
+    "typer==0.29.3",
 ]
 REQUIRED_COMMANDS = (
     "uv sync --locked --dev",
@@ -517,7 +517,7 @@ def test_readme_distinguishes_supported_ranges_from_verified_combinations() -> N
         "README must document the requires-python range accurately",
     )
     _require(
-        "pydantic>=2.5.3,<3.0.0" in text and "typer>=0.29.2,<1.0.0" in text,
+        "pydantic>=2.5.3,<3.0.0" in text and "typer==0.29.3" in text,
         "README must document the accepted Pydantic and Typer bounds",
     )
     _require(

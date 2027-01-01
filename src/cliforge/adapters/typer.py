@@ -149,7 +149,7 @@ def _check_dependencies() -> None:
     if parsed_typer < _TYPER_MIN or parsed_typer >= _TYPER_MAX:
         raise CLIForgeConfigurationError(
             f"CLIForge: Typer {found_typer} is outside the supported range "
-            "typer>=0.29.2,<1.0.0."
+            "typer==0.29.3."
         )
     if found_typer != _TYPER_VERIFIED:
         warnings.warn(

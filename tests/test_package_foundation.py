@@ -19,7 +19,7 @@ import cliforge
 ROOT = Path(__file__).resolve().parents[1]
 EXPECTED_RUNTIME_DEPENDENCIES = [
     "pydantic>=2.5.3,<3.0.0",
-    "typer>=0.29.2,<1.0.0",
+    "typer==0.29.3",
 ]
 EXPECTED_DEV_DEPENDENCIES = [
     "ruff",

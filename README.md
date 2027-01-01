@@ -15,7 +15,7 @@ This is a local development version. No public-index release has been published 
 - Python: `requires-python = ">=3.11"` (Python 3.10 and earlier are unsupported).
 - Runtime dependencies:
   - `pydantic>=2.5.3,<3.0.0`
-  - `typer>=0.29.2,<1.0.0`
+  - `typer==0.29.3`
 - No standalone `click` dependency: Typer vendors its Click integration internally, and CLIForge uses supported public Typer APIs plus structural typing protocols.
 
 The declared ranges above are supported constraints from package metadata. They are not evidence that every Python/dependency combination has been runtime-verified. See [Compatibility Policy (Tier 1 and Tier 2)](#compatibility-policy-tier-1-and-tier-2).

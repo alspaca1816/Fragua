@@ -440,7 +440,7 @@ def test_readme_required_sections_and_installation_accuracy() -> None:
     assert "not published on PyPI" in text
     assert 'requires-python = ">=3.11"' in text
     assert "pydantic>=2.5.3,<3.0.0" in text
-    assert "typer>=0.29.2,<1.0.0" in text
+    assert "typer==0.29.3" in text
     assert "examples/task_runner_cli.py" in text
     assert "Tier 1" in text and "Tier 2" in text
     assert "3.14" in text
