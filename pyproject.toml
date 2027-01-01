@@ -30,6 +30,9 @@ path = "src/cliforge/_version.py"
 [tool.hatch.build.targets.wheel]
 packages = ["src/cliforge"]
 
+[tool.hatch.build.targets.sdist]
+only-include = ["src/cliforge"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
