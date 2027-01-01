@@ -477,7 +477,6 @@ def test_GR_9_layout_incompatible_command_refused() -> None:
 
 def test_GR_10_callback_epipe_interception() -> None:
     app = _wrapped_group()
-    out_before, err_before = sys.stdout, sys.stderr
 
     @app.command()
     def broken() -> None:
@@ -487,7 +486,14 @@ def test_GR_10_callback_epipe_interception() -> None:
     assert result.exit_code == 1
     assert result.stdout == ""
     assert '"kind":"error"' not in result.stderr
-    assert sys.stdout is out_before and sys.stderr is err_before
+    # G4-B (ratified): Typer 0.29.3's native _main handler installs
+    # PacifyFlushWrapper on both streams for errno.EPIPE and persists it
+    # until shutdown (nested on repeated EPIPE); CliRunner restores the
+    # process streams on exit, so the identity guarantee asserted here
+    # previously no longer applies to the EPIPE path. Wrapper
+    # installation/persistence is verified in real subprocesses by
+    # test_GR_11_teardown_epipe_limitation_subprocess (teardown) and by
+    # test_ta_epipe_installs_pacify_wrappers_and_nests (callback).
 
 
 def test_GR_11_teardown_epipe_limitation_subprocess(tmp_path: Path) -> None:

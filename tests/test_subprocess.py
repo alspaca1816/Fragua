@@ -192,9 +192,14 @@ def test_child_real_pipe_closed_by_consumer(child_script: Path, tmp_path: Path) 
         stderr_bytes = process.stderr.read()
         process.stderr.close()
         process.wait(timeout=60)
-    assert process.returncode is not None
+    # G4-B: the original EPIPE reaches Typer's native _main handler,
+    # which installs PacifyFlushWrapper and exits 1 without a shutdown
+    # BrokenPipe diagnostic (reconciles the Gate B allowlist, which
+    # permitted the pre-G4-B finalization diagnostic at rc 120).
+    assert process.returncode == 1
     assert b"Traceback" not in stderr_bytes
-    assert b"BrokenPipeError" not in stderr_bytes
+    assert b'"kind":"error"' not in stderr_bytes
+    assert stderr_bytes == b""
 
 
 def test_child_temp_confinement(child_script: Path, tmp_path: Path) -> None:

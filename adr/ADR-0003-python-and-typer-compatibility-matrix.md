@@ -11,7 +11,8 @@ CLIForge must define clean runtime and framework version bounds without duplicat
 
 ## Decision
 1. Declare `requires-python = ">=3.11"` in `pyproject.toml` (no `<3.14` upper cap). Document Python `3.11`–`3.13` as the tested target baseline and Python `3.14`–`3.15` as forward-compatible (untested until CI expansion).
-2. Declare runtime dependencies `pydantic>=2.5.3,<3.0.0` and `typer>=0.29.2,<1.0.0` only; do **not** declare standalone `click`.
+2. *(Historical decision; dependency policy superseded 2026-12-31 — see Amendment History below.)* Declare runtime dependencies `pydantic>=2.5.3,<3.0.0` and `typer>=0.29.2,<1.0.0` only; do **not** declare standalone `click`.
+2a. *(Active requirement as of 2026-12-31, owner-authorized amendment.)* Declare runtime dependencies `pydantic>=2.5.3,<3.0.0` and **`typer==0.29.3`** only; do **not** declare standalone `click`. The exact Typer pin supersedes the former broad `typer>=0.29.2,<1.0.0` declaration. Broader Typer compatibility remains **unverified** unless separately established through behavior-contract testing.
 3. Emit a runtime `UserWarning` in `CLIForge` if instantiated under unsupported Typer/Pydantic versions.
 
 ## Alternatives Considered
@@ -36,3 +37,7 @@ CLIForge must define clean runtime and framework version bounds without duplicat
 ## References
 * `docs/COMPATIBILITY.md`
 * Typer Release Notes: `https://typer.tiangolo.com/release-notes/`
+
+## Amendment History
+
+* **2026-12-31 — Owner-Authorized Amendment (`D-A exact Typer pin`, `[OWNER-APPROVED]`, `America/Bogota`; exact approval time not supplied):** Supersedes only the Typer dependency declaration of Decision 2. The former broad declaration `typer>=0.29.2,<1.0.0` is retained above as historical context and is replaced by the exact requirement `typer==0.29.3` (Decision 2a), reflected in `pyproject.toml` and enforced through the UV-generated `uv.lock`. Justification: the ratified G4-B EPIPE exception relies on verified Typer `0.29.3` native `typer.core._main` and `typer._click.utils.PacifyFlushWrapper` behavior, which is not established across the former broad range. Broader Typer compatibility remains unverified unless separately established by behavior-contract testing. Unrelated ADR decisions, constraints, historical status (`Accepted`, 2026-12-08), and rationale remain unchanged; the bounded G4-B architectural boundaries are retained, and no broader stream-rebinding exception is introduced. `TC-009/R1/F-01` remains a separate finding and is not automatically resolved by this pin.

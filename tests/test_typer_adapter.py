@@ -404,7 +404,6 @@ def test_ta_nonstandalone_preserves_typer_propagation_and_no_envelopes() -> None
 def test_ta_epipe_callback_intercepted_in_both_modes() -> None:
     app = typer.Typer(rich_markup_mode=None)
     forge = CLIForge(app)
-    out_before, err_before = sys.stdout, sys.stderr
 
     @forge.command()
     def broken() -> None:
@@ -420,7 +419,196 @@ def test_ta_epipe_callback_intercepted_in_both_modes() -> None:
         assert result.exit_code == 1
         assert '"kind":"error"' not in result.stderr
         assert result.stdout == ""
+        # G4-B: Typer's native _main handler installs PacifyFlushWrapper
+        # on both streams; CliRunner restores the process streams on
+        # exit, so wrapper persistence is verified in a real subprocess
+        # by test_ta_epipe_installs_pacify_wrappers_and_nests below.
+
+
+def test_ta_epipe_installs_pacify_wrappers_and_nests(tmp_path: Path) -> None:
+    script = tmp_path / "epipe_wrap.py"
+    script.write_text(
+        """import errno, os, sys, typer
+from typer.main import get_command
+from typer._click.utils import PacifyFlushWrapper
+from cliforge import CLIForge
+
+app = typer.Typer(rich_markup_mode=None)
+forge = CLIForge(app)
+
+@forge.command()
+def broken() -> None:
+    raise BrokenPipeError(errno.EPIPE, "Broken pipe")
+
+@app.command()
+def ok() -> None:
+    return None
+
+def chain(stream):
+    types, depth = [], 0
+    while type(stream).__name__ == "PacifyFlushWrapper":
+        types.append(type(stream).__name__)
+        depth += 1
+        stream = stream.wrapped
+    return depth, ".".join(types), stream
+
+def report(label, code):
+    od, oc, oroot = chain(sys.stdout)
+    ed, ec, eroot = chain(sys.stderr)
+    os.write(
+        2,
+        (
+            f"{label} EXIT={code} OUT_DEPTH={od} ERR_DEPTH={ed} "
+            f"OUT_CHAIN={oc} ERR_CHAIN={ec} "
+            f"OUT_ROOT_ORIG={oroot is orig_out} ERR_ROOT_ORIG={eroot is orig_err}\\n"
+        ).encode(),
+    )
+
+orig_out, orig_err = sys.stdout, sys.stderr
+os.write(2, f"INIT_OUT_ORIG={sys.stdout is orig_out} INIT_ERR_ORIG={sys.stderr is orig_err}\\n".encode())
+
+code = None
+try:
+    get_command(app).main(["broken"], prog_name="cli")
+except SystemExit as exc:
+    code = exc.code
+report("EPIPE1", code)
+
+code = None
+try:
+    get_command(app).main(["ok"], prog_name="cli")
+except SystemExit as exc:
+    code = exc.code
+report("AFTER_OK", code)
+
+code = None
+try:
+    get_command(app).main(["broken"], prog_name="cli", standalone_mode=False)
+except SystemExit as exc:
+    code = exc.code
+report("EPIPE2", code)
+
+class _BadFlush:
+    def __init__(self, error):
+        self.error = error
+        self.writes = []
+    def flush(self):
+        raise self.error
+    def write(self, text):
+        self.writes.append(text)
+        return len(text)
+
+epipe_inner = _BadFlush(OSError(errno.EPIPE, "pipe"))
+nested = PacifyFlushWrapper(PacifyFlushWrapper(epipe_inner))
+nested.flush()
+nested.write("sentinel")
+os.write(2, f"NESTED_EPIPE_FLUSH=SUPPRESSED NESTED_WRITE_PROXY={epipe_inner.writes == ['sentinel']}\\n".encode())
+try:
+    PacifyFlushWrapper(PacifyFlushWrapper(_BadFlush(OSError(errno.EINVAL, "invalid")))).flush()
+    os.write(2, b"NESTED_EINVAL_FLUSH=NO_ERROR\\n")
+except OSError as exc:
+    os.write(2, f"NESTED_EINVAL_FLUSH=PROPAGATED ERRNO={exc.errno}\\n".encode())
+""",
+        encoding="utf-8",
+    )
+    env = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
+    proc = subprocess.run(
+        [sys.executable, "-B", str(script)],
+        capture_output=True,
+        cwd=tmp_path,
+        env=env,
+        check=False,
+        timeout=60,
+    )
+    text = proc.stderr.decode("utf-8", errors="replace")
+    assert "INIT_OUT_ORIG=True INIT_ERR_ORIG=True" in text
+    assert (
+        "EPIPE1 EXIT=1 OUT_DEPTH=1 ERR_DEPTH=1 "
+        "OUT_CHAIN=PacifyFlushWrapper ERR_CHAIN=PacifyFlushWrapper "
+        "OUT_ROOT_ORIG=True ERR_ROOT_ORIG=True"
+    ) in text
+    assert (
+        "AFTER_OK EXIT=0 OUT_DEPTH=1 ERR_DEPTH=1 "
+        "OUT_CHAIN=PacifyFlushWrapper ERR_CHAIN=PacifyFlushWrapper "
+        "OUT_ROOT_ORIG=True ERR_ROOT_ORIG=True"
+    ) in text
+    assert (
+        "EPIPE2 EXIT=1 OUT_DEPTH=2 ERR_DEPTH=2 "
+        "OUT_CHAIN=PacifyFlushWrapper.PacifyFlushWrapper "
+        "ERR_CHAIN=PacifyFlushWrapper.PacifyFlushWrapper "
+        "OUT_ROOT_ORIG=True ERR_ROOT_ORIG=True"
+    ) in text
+    assert "NESTED_EPIPE_FLUSH=SUPPRESSED NESTED_WRITE_PROXY=True" in text
+    assert f"NESTED_EINVAL_FLUSH=PROPAGATED ERRNO={errno.EINVAL}" in text
+    assert '"kind":"error"' not in text
+    assert "Traceback" not in text
+    assert "BrokenPipeError" not in text
+
+
+def test_ta_brokenpipe_without_epipe_errno_not_delegated() -> None:
+    from typer._click.utils import PacifyFlushWrapper
+
+    app = typer.Typer(rich_markup_mode=None)
+    forge = CLIForge(app)
+
+    @forge.command()
+    def wrong_errno() -> None:
+        raise BrokenPipeError(errno.EINVAL, "not a broken pipe")
+
+    @forge.command()
+    def no_errno() -> None:
+        raise BrokenPipeError()
+
+    out_before, err_before = sys.stdout, sys.stderr
+    try:
+        for command in ("wrong-errno", "no-errno"):
+            with pytest.raises(SystemExit) as caught:
+                get_command(app).main([command], prog_name="cli", standalone_mode=True)
+            assert caught.value.code == 10
+            assert sys.stdout is out_before and sys.stderr is err_before
+            assert not isinstance(sys.stdout, PacifyFlushWrapper)
+            assert not isinstance(sys.stderr, PacifyFlushWrapper)
+    finally:
+        sys.stdout, sys.stderr = out_before, err_before
+
+
+def test_ta_nonepipe_oserror_not_wrapped() -> None:
+    from typer._click.utils import PacifyFlushWrapper
+
+    app = typer.Typer(rich_markup_mode=None)
+    forge = CLIForge(app)
+
+    @forge.command()
+    def invalid() -> None:
+        raise OSError(errno.EINVAL, "Invalid argument")
+
+    out_before, err_before = sys.stdout, sys.stderr
+    try:
+        with pytest.raises(SystemExit) as caught:
+            get_command(app).main([], prog_name="cli", standalone_mode=True)
+        assert caught.value.code == 10
+        # Non-EPIPE must not activate G4-B wrapper installation.
         assert sys.stdout is out_before and sys.stderr is err_before
+        assert not isinstance(sys.stdout, PacifyFlushWrapper)
+        assert not isinstance(sys.stderr, PacifyFlushWrapper)
+
+        # Wrapper flush semantics: suppress EPIPE only, propagate others.
+        class _FlushStream:
+            def __init__(self, error: OSError) -> None:
+                self.error = error
+
+            def flush(self) -> None:
+                raise self.error
+
+        PacifyFlushWrapper(
+            cast(Any, _FlushStream(OSError(errno.EPIPE, "pipe")))
+        ).flush()
+        with pytest.raises(OSError):
+            PacifyFlushWrapper(
+                cast(Any, _FlushStream(OSError(errno.EINVAL, "invalid")))
+            ).flush()
+    finally:
+        sys.stdout, sys.stderr = out_before, err_before
 
 
 def test_ta_failclosed_internal_and_group_callback_error() -> None:

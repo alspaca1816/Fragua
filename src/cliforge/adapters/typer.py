@@ -419,6 +419,12 @@ def _epipe(error: BaseException) -> bool:
     )
 
 
+def _errno_epipe(error: BaseException) -> bool:
+    """G4-B qualification: exact errno.EPIPE match, matching Typer's native test."""
+
+    return isinstance(error, OSError) and error.errno == errno.EPIPE
+
+
 def _leaf_command_name(ctx: Any) -> str:
     chain: list[str] = []
     current: Any = ctx
@@ -504,11 +510,17 @@ def _run_leaf(
                 streams=state.streams,
             )
         return value
-    except BrokenPipeError:
-        raise SystemExit(int(ExitCode.COMMAND_ERROR)) from None
+    except BrokenPipeError as error:
+        # G4-B: preserve only exact errno.EPIPE for Typer's native _main
+        # handler; other BrokenPipeError representations follow normal errors.
+        if _errno_epipe(error):
+            raise
+        if state.emit_errors:
+            _report_failure(error, command_path, state, ctx)
+        raise
     except OSError as error:
-        if _epipe(error):
-            raise SystemExit(int(ExitCode.COMMAND_ERROR)) from None
+        if _errno_epipe(error):
+            raise
         if state.emit_errors:
             _report_failure(error, command_path, state, ctx)
         raise
@@ -541,8 +553,9 @@ class _CliforgeLeaf(TyperCommand):
         except SystemExit:
             raise
         except BaseException as error:
-            if _epipe(error):
-                raise SystemExit(int(ExitCode.COMMAND_ERROR)) from None
+            if _errno_epipe(error):
+                # G4-B: delegate to Typer's native _main EPIPE handler.
+                raise
             state = (
                 getattr(parent.find_root().command, _STATE_ATTR, None)
                 if parent is not None
@@ -579,8 +592,9 @@ class _CliforgeLone(TyperCommand):
         except SystemExit:
             raise
         except BaseException as error:
-            if _epipe(error):
-                raise SystemExit(int(ExitCode.COMMAND_ERROR)) from None
+            if _errno_epipe(error):
+                # G4-B: delegate to Typer's native _main EPIPE handler.
+                raise
             state = getattr(self, _STATE_ATTR, None)
             if state is None or not state.emit_errors:
                 raise
@@ -650,8 +664,9 @@ class _CliforgeGroup(TyperGroup):
         except SystemExit:
             raise
         except BaseException as error:
-            if _epipe(error):
-                raise SystemExit(int(ExitCode.COMMAND_ERROR)) from None
+            if _errno_epipe(error):
+                # G4-B: delegate to Typer's native _main EPIPE handler.
+                raise
             state = getattr(self, _STATE_ATTR, None)
             if state is None or not state.emit_errors:
                 raise
@@ -674,19 +689,25 @@ class _CliforgeGroup(TyperGroup):
                     state.error_command,
                 )
             value = super().invoke(ctx)
-        except BrokenPipeError:
-            raise SystemExit(int(ExitCode.COMMAND_ERROR)) from None
+        except BrokenPipeError as error:
+            # G4-B: preserve only exact errno.EPIPE for Typer's native handler.
+            if _errno_epipe(error):
+                raise
+            if state.emit_errors:
+                _report_failure(error, state.error_command, state, ctx)
+            raise
         except OSError as error:
-            if _epipe(error):
-                raise SystemExit(int(ExitCode.COMMAND_ERROR)) from None
+            if _errno_epipe(error):
+                raise
             if state.emit_errors:
                 _report_failure(error, state.error_command, state, ctx)
             raise
         except SystemExit:
             raise
         except BaseException as error:
-            if _epipe(error):
-                raise SystemExit(int(ExitCode.COMMAND_ERROR)) from None
+            if _errno_epipe(error):
+                # G4-B: preserve the original EPIPE for Typer's handler.
+                raise
             if not state.emit_errors:
                 raise
             _report_failure(error, state.error_command, state, ctx)
@@ -746,11 +767,14 @@ def _run_main(
             # document and short-circuit before any callback (D-13, S-3, S-6).
             return _emit_discovery(self, state, standalone_mode)
         except Exception as error:
-            # Teardown failures (context-close callbacks) that escape the
-            # non-standalone host call. SystemExit/KeyboardInterrupt propagate
-            # untouched; EPIPE keeps the Typer _main pacify behaviour (L1).
-            if _epipe(error):
-                raise SystemExit(int(ExitCode.COMMAND_ERROR)) from None
+            # Teardown/setup failures that escape Typer's native _main
+            # handler. SystemExit/KeyboardInterrupt propagate untouched.
+            # G4-B: EPIPE raised inside _main's guarded region is handled
+            # by Typer itself (wrapper installation + SystemExit(1)); an
+            # EPIPE reaching this point has escaped that region, so the
+            # original exception is preserved rather than converted.
+            if _errno_epipe(error):
+                raise
             if not state.emit_errors:
                 raise
             _report_failure(error, state.error_command, state, None)
