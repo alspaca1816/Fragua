@@ -35,3 +35,6 @@ Flat layouts allow tests to accidentally import from the working directory rathe
 ## References
 * `docs/TESTING.md` Section 4
 * Python Packaging User Guide: `https://packaging.python.org/en/latest/`
+
+## Amendment History
+* **2027-01-01 — Owner-ratified sdist inclusion policy (`TC-009/R1/F-02`, `[OWNER-APPROVED]`, `America/Bogota`; exact approval time not supplied):** Restrict the source distribution to `src/cliforge` through `[tool.hatch.build.targets.sdist] only-include = ["src/cliforge"]` (committed in `809584aa888d600c5906ce20c30c8f84f66fb222`). Hatchling 1.33.0 generated/retained the required `PKG-INFO`, `README.md`, and `pyproject.toml` entries under the tested configuration, yielding a 15-member sdist (12 package files + 3 required top-level entries). Tests, documentation, and examples are intentionally excluded from the sdist. The wheel target remains unchanged. Validation, K1 formal closure, and accepted residuals `F02-REM-REV-01`–`04` are recorded in `cp-06/CP-06-EVIDENCE-AND-OWNER-DECISIONS.md` and `cp-06/evidence/`.
