@@ -1,9 +1,9 @@
-# CP-06 Durable Evidence Manifest (A–O + K1)
+# CP-06 Durable Evidence Manifest (A–O + K1 + P)
 
-* **Source directory:** `C:\Users\LENOVO\AppData\Local\Temp\opencode\cliforge-ci-posix-01\`
-* **Destination:** `cp-06/evidence/` (byte-identical copies; source and destination SHA-256 + size verified equal for every row).
-* **Secret scan:** **0 credential/secret hits** across all 16 files (private-key blocks, AWS/Bearer/Basic/GitHub tokens, JWT-like, credential assignments, `.env` names). Provenance-only absolute Windows host paths (`C:\Users\...`) remain in 6 copied reports (8 occurrences) as documented in independent review finding `R1-IND-01`; they contain no secrets and are preserved byte-identically.
-* **Classification:** all 16 are authoritative closure/decision/review/validation reports suitable for permanent repository inclusion. External supporting scripts, logs, log archives, fresh artifacts, and venvs are **externally retained** (recorded by hash/result in these reports), not copied into the repository.
+* **Source directory:** `C:\Users\LENOVO\AppData\Local\Temp\opencode\cliforge-ci-posix-01\` (rows A–O, K1); row P is repository-authored on 2027-01-02 UTC from GitHub Actions run metadata and external raw job logs.
+* **Destination:** `cp-06/evidence/` (rows A–O and K1 are byte-identical copies; source and destination SHA-256 + size verified equal for every row; row P is the repository-native original record).
+* **Secret scan:** **0 credential/secret hits** across all 16 original copies and row P (private-key blocks, AWS/Bearer/Basic/GitHub tokens, JWT-like, credential assignments, `.env` names). Provenance-only absolute Windows host paths (`C:\Users\...`) remain in 6 copied reports (8 occurrences) as documented in independent review finding `R1-IND-01`; they contain no secrets and are preserved byte-identically.
+* **Classification:** rows A–O and K1 are authoritative closure/decision/review/validation reports suitable for permanent repository inclusion; row P is a repository-authored J-3 Step-4 evidence record (external raw logs remain externally retained). External supporting scripts, logs, log archives, fresh artifacts, and venvs are **externally retained** (recorded by hash/result in these reports), not copied into the repository.
 
 | ID | Filename | Size | Full SHA-256 | Purpose | Class | Durable destination | Retention |
 |---|---|---:|---|---|---|---|---|
@@ -23,3 +23,4 @@
 | N | `F01F02-remediation-final-integrity-r1.md` | 3,452 | `59b113341b7cab433276ab668b0ff2a7274ed056d6553da164c6f36724612392` | Phase integrity manifest | Manifest | `cp-06/evidence/N` | REPO-DURABLE |
 | O | `F01F02-remediation-final-status-r1.md` | 1,947 | `4118ee55727055e18f0449a728c51f018b4b8aec3b1bceb20a96c8b7e4981684` | Phase final status | Status report | `cp-06/evidence/O` | REPO-DURABLE |
 | K1 | `K1-F02-CLOSURE-RATIFICATION-R1.md` | 3,016 | `f60df7a7a0be28d172112a38da3c84416485097f6405dae934a7cf39b867032b` | K1 ratification: F-02 FORMALLY CLOSED, residuals retained | Decision record | `cp-06/evidence/K1` | REPO-DURABLE |
+| P | `J3-STEP4-FINAL-HEAD-CI-EVIDENCE-R1.md` | 10,697 | `45c5562cdcf904865f3375da3692e11563cdc69bde718312014dd9094b974469` | J-3 Step 4 failed final-head CI record: run `53221420749` at `3650b7a` (2027-01-02 UTC); source = GitHub Actions run metadata + 10 external raw job logs | Evidence record | `cp-06/evidence/P` | REPO-DURABLE |

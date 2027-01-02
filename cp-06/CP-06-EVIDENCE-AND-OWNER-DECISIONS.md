@@ -42,3 +42,19 @@ Byte-identical copies of A–O plus K1 were placed under `cp-06/evidence/`; each
 ## 4. Pending items (explicit)
 
 Updated local documentation publication; G4 governance change landing (3 local edits); final PR-head publication (2 local commits ahead of remote); hosted CI rerun on the final PR head; final-head evidence verification; CP-06 gate re-confirmation; J-3 ratification; formal CP-06 closure. **None performed in this task.**
+
+## 5. Addendum — J-3 Steps 3 and 4 (2027-01-02 UTC; append-only; supersedes no R1 row above)
+
+This addendum records later execution against the R1 baseline above (`809584a`, 2 local commits ahead). R1 rows in §1–§4 are preserved as the historical `809584a`-time snapshot and are not retrospectively altered.
+
+* **J-3 Step 3 — executed (2027-01-02 00:14:01–00:14:05 UTC).** Under explicit Owner authorization, the four local-only commits `4209eba` (F-01 ADR closure), `809584a` (F-02 sdist policy), `a1a5655` (DOC-1A), and `3650b7a` (DOC-1B) were published in a single fast-forward push (`fe608a6..3650b7a`) to `origin/validation/g4-b-hosted-posix-2026-12-31`. PR #1 was updated to head `3650b7a0e241877dd5ba693dc2106742cb3e33d9` (6 commits). G4 tracked edits, `.zcode`, and `dist/` artifacts were excluded and remain local.
+* **J-3 Step 4 — executed and FAILED.** Automatic Compatibility run `53221420749` (event `pull_request`, attempt 1) ran at head `3650b7a` from `2027-01-02T00:14:09Z` to `00:15:00Z` (Bogotá 2027-01-01 19:14–19:15) with **`conclusion=failure`**. All six Tier-1 POSIX cells encountered the **same two documentation/test-contract failures** (`2 failed, 487 passed` each); Ubuntu `3.14` likewise. The three Windows Tier-2 jobs (`26 failed, 463 passed` each) additionally retained their **24 existing `CI-WINDOWS-01` failures**, which remain a separate finding. Lint, format, and strict mypy passed in every job; **build, `twine check`, and hosted isolated-wheel verification were skipped** at this head. Durable evidence: `cp-06/evidence/J3-STEP4-FINAL-HEAD-CI-EVIDENCE-R1.md` (manifest ID `P`).
+* **Independent review confirmed the diagnosis** (`J3-STEP5-INDEPENDENT-REVIEW-R1.md`, external): documentation/test-contract drift introduced by DOC-1A (`a1a5655`) not mirrored in `tests/test_compatibility_matrix.py`; **not** a G4 runtime regression. J-3 Step 5 did **not** pass.
+* **Option A was subsequently Owner-approved for bounded remediation R1** (evidence-aware compatibility tests, README/COMPATIBILITY/TESTING/TC-009 reconciliation, this addendum, manifest row, Step-4 evidence record) over an exact eight-file allowlist. Implementation and local validation are prepared; **local commit and push require separate Owner authorizations**.
+* **Step 5 remains PENDING** — independent Tier-1 inspection must target a future green remediation-head run; run `53068257076` at `fe608a6` remains the historical success and is attributed only to that head.
+* A new remediation-head publication requires **separate Owner authorization**.
+* **CP-06 remains `PARTIALLY COMPLETE`.**
+* **`CI-WINDOWS-01` remains OPEN** (separate Tier-2 disposition; not folded with the two documentation failures).
+* **F-01/F-02 formal closure and accepted residuals (`F01-REV-01/02`, `F02-REM-REV-01`–`04`) remain unchanged**; `F02-REM-REV-03` (final hosted POSIX rerun still required) is reinforced by the failed run.
+* **`PUB-1` / `OD-04` remains prohibited** without separate post-`CP-06` authorization.
+* **G4 remains outside PR #1.**
