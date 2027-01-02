@@ -9,7 +9,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "pydantic>=2.5.3,<3.0.0",
-    "typer>=0.29.2,<1.0.0",
+    "typer==0.29.3",
 ]
 dynamic = ["version"]
 
@@ -29,6 +29,9 @@ path = "src/cliforge/_version.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/cliforge"]
+
+[tool.hatch.build.targets.sdist]
+only-include = ["src/cliforge"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

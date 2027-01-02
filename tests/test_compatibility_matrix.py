@@ -10,8 +10,14 @@ workflow shape is:
 * ``continue-on-error`` appears only on non-blocking jobs and equals ``true``.
 
 The tests fail with actionable messages if metadata, policy documentation, or
-workflow declarations drift apart. Static checks never claim that GitHub
-Actions has executed; live CI status remains unverified until hosted runs exist.
+workflow declarations drift apart. The compatibility document is validated
+against a strict four-column evidence table (Target Category, Platform /
+Interpreter, Policy Classification, Published-Head Result) and an
+evidence-attribution contract: historical hosted results must stay attributed to
+the exact head they tested, an executed final-head run must be reported with its
+true conclusion, and no unqualified "everything is verified" claim is permitted.
+Static checks never claim that GitHub Actions has executed; they only police what
+the documentation says about hosted evidence.
 """
 
 from __future__ import annotations
@@ -46,7 +52,7 @@ TIER1_PYTHONS = ("3.11", "3.12", "3.13")
 EXPECTED_REQUIRES_PYTHON = ">=3.11"
 EXPECTED_DEPENDENCIES = [
     "pydantic>=2.5.3,<3.0.0",
-    "typer>=0.29.2,<1.0.0",
+    "typer==0.29.3",
 ]
 REQUIRED_COMMANDS = (
     "uv sync --locked --dev",
@@ -62,6 +68,21 @@ EXPECTED_USES = {
     "actions/setup-python@v7.1.0",
     "astral-sh/setup-uv@v10.4.2",
 }
+
+# Compatibility-document evidence contract. Historical hosted results must name
+# exactly these identifiers, and the executed final-head run must be reported as
+# the failure it was. Changing any value is a deliberate governance action.
+HISTORICAL_RUN_ID = "53068257076"
+HISTORICAL_HEAD_SHA = "fe608a6ae8c35e65d79c5a621255aef2392fc406"
+FAILED_RUN_ID = "53221420749"
+FAILED_HEAD_SHA = "3650b7a0e241877dd5ba693dc2106742cb3e33d9"
+COMPAT_TABLE_HEADER = (
+    "Target Category",
+    "Platform / Interpreter",
+    "Policy Classification",
+)
+COMPAT_TABLE_WIDTH = 4
+WINDOWS_FINDING_ID = "CI-WINDOWS-01"
 
 
 def _require(condition: bool, message: str) -> None:
@@ -124,20 +145,72 @@ def _continue_on_error(job: str) -> bool:
     return match.group(1).strip().lower() == "true"
 
 
+def _split_table_row(line: str) -> list[str]:
+    return [cell.strip() for cell in line.strip().strip("|").split("|")]
+
+
+def _compat_matrix_table(text: str) -> dict[str, list[str]]:
+    """Parse the §3 evidence table and return ``{label: cells}`` rows.
+
+    The header must be the exact four-column contract and every data row must
+    have exactly four cells, so adding or removing a column is only possible as
+    a deliberate edit of both the document and this contract.
+    """
+    lines = text.splitlines()
+    header_index = next(
+        (
+            index
+            for index, line in enumerate(lines)
+            if line.startswith("| ")
+            and _split_table_row(line)[:3] == list(COMPAT_TABLE_HEADER)
+        ),
+        None,
+    )
+    _require(
+        header_index is not None,
+        "docs/COMPATIBILITY.md must declare the evidence table starting with "
+        f"columns {list(COMPAT_TABLE_HEADER)!r}",
+    )
+    assert header_index is not None
+    header = _split_table_row(lines[header_index])
+    _require(
+        len(header) == COMPAT_TABLE_WIDTH,
+        f"docs/COMPATIBILITY.md table header has {len(header)} cells; the "
+        f"evidence contract requires exactly {COMPAT_TABLE_WIDTH}",
+    )
+    separator = lines[header_index + 1] if header_index + 1 < len(lines) else ""
+    _require(
+        bool(re.fullmatch(r"\|(?:---\|){3}---\|", separator.replace(" ", ""))),
+        "docs/COMPATIBILITY.md table separator must be a four-column rule",
+    )
+    rows: dict[str, list[str]] = {}
+    for line in lines[header_index + 2 :]:
+        if not line.startswith("|"):
+            break
+        cells = _split_table_row(line)
+        _require(
+            len(cells) == COMPAT_TABLE_WIDTH,
+            f"docs/COMPATIBILITY.md row {cells[0][:40]!r} has {len(cells)} cells; "
+            f"the evidence contract requires exactly {COMPAT_TABLE_WIDTH}",
+        )
+        label = cells[0].strip("*").strip()
+        _require(label not in rows, f"duplicate table row label {label!r}")
+        rows[label] = cells
+    _require(bool(rows), "docs/COMPATIBILITY.md table must declare data rows")
+    return rows
+
+
 def _doc_table_row(text: str, label: str) -> list[str]:
-    prefix = f"| **{label}** |"
-    for line in text.splitlines():
-        if line.startswith(prefix):
-            return [cell.strip() for cell in line.strip("|").split("|")]
-    raise AssertionError(f"docs/COMPATIBILITY.md is missing table row {label!r}")
+    rows = _compat_matrix_table(text)
+    _require(
+        label in rows,
+        f"docs/COMPATIBILITY.md is missing table row {label!r}; found {sorted(rows)!r}",
+    )
+    return rows[label]
 
 
 def _doc_baseline_policy(text: str, label: str) -> tuple[str, tuple[str, ...], str]:
     cells = _doc_table_row(text, label)
-    _require(
-        len(cells) >= 5,
-        f"docs/COMPATIBILITY.md {label!r} row must have five cells",
-    )
     platform_cell = cells[1]
     os_match = re.match(r"`([^`]+)`", platform_cell)
     _require(
@@ -212,9 +285,9 @@ def test_documented_tier1_policy_agrees_with_ci_matrix() -> None:
             f"expected Tier-1 versions {TIER1_PYTHONS!r}",
         )
         _require(
-            "Tier-1 Blocking Target" in classification,
+            "Tier-1 Blocking" in classification,
             f"docs/COMPATIBILITY.md {label!r} must classify {os_name!r} as a "
-            "Tier-1 Blocking Target",
+            "Tier-1 Blocking target",
         )
     _require(
         tuple(documented_os) == TIER1_OS,
@@ -392,47 +465,182 @@ def test_non_tier1_jobs_are_explicitly_non_blocking() -> None:
     )
 
 
-def test_policy_documents_tier2_forward_compat_and_unverified_status() -> None:
+def test_policy_documents_attributed_evidence_and_never_overclaims() -> None:
     text = COMPATIBILITY.read_text(encoding="utf-8")
-    _require(
-        "no platform or interpreter version is claimed as tested or verified" in text,
-        "docs/COMPATIBILITY.md must not claim untested combinations are verified",
-    )
-    _require(
-        "transition from `[UNVERIFIED]` to `[REPO-VERIFIED]` **only after**" in text,
-        "docs/COMPATIBILITY.md must require green hosted CI before labeling cells "
-        "as [REPO-VERIFIED]",
-    )
+    rows = _compat_matrix_table(text)
 
-    baseline_labels = ("Baseline Linux", "Baseline macOS", "Windows Compatibility")
-    for label in baseline_labels:
-        cells = _doc_table_row(text, label)
-        status_cell = cells[-1]
+    # --- Historical successful run: attributed to the exact head it tested. ---
+    _require(
+        HISTORICAL_RUN_ID in text and HISTORICAL_HEAD_SHA in text,
+        f"docs/COMPATIBILITY.md must record historical run {HISTORICAL_RUN_ID} "
+        f"with its exact head {HISTORICAL_HEAD_SHA!r}",
+    )
+    for label in ("Baseline Linux", "Baseline macOS"):
+        result = rows[label][3]
         _require(
-            "[UNVERIFIED]" in status_cell and "[REPO-VERIFIED]" not in status_cell,
-            f"docs/COMPATIBILITY.md {label!r} status must remain [UNVERIFIED] "
-            f"until hosted CI runs; found {status_cell!r}",
+            "**PASS**" in result and "`489 passed`" in result,
+            f"docs/COMPATIBILITY.md {label!r} must report the historical "
+            f"`489 passed` PASS result",
         )
+    linux_result = rows["Baseline Linux"][3]
+    mac_result = rows["Baseline macOS"][3]
+    _require(
+        "0 failed, 0 skipped" in linux_result + mac_result,
+        "docs/COMPATIBILITY.md Tier-1 rows must report the historical 0 failed / "
+        "0 skipped result",
+    )
+    section3_preamble = text.split("## 3.", 1)[1].split("| Target Category", 1)[0]
+    _require(
+        HISTORICAL_RUN_ID in section3_preamble
+        and HISTORICAL_HEAD_SHA in section3_preamble,
+        "docs/COMPATIBILITY.md must attribute the §3 PASS table to historical run "
+        f"{HISTORICAL_RUN_ID} at head {HISTORICAL_HEAD_SHA!r} before the table",
+    )
 
-    windows_row = " | ".join(_doc_table_row(text, "Windows Compatibility"))
+    # --- Executed but failed final-head run: visible, tied to its head. ---
     _require(
-        "Tier-2 Best-Effort" in windows_row
-        and "not a blocking Tier-1 matrix cell" in windows_row,
-        "docs/COMPATIBILITY.md must classify Windows as Tier-2 best-effort, not Tier 1",
+        FAILED_RUN_ID in text and FAILED_HEAD_SHA in text,
+        f"docs/COMPATIBILITY.md must record executed final-head run "
+        f"{FAILED_RUN_ID} at head {FAILED_HEAD_SHA!r}",
     )
-    forward_cells = _doc_table_row(text, "Forward-Compatibility Targets")
-    forward_row = " | ".join(forward_cells)
+    failed_sentences = [
+        sentence
+        for sentence in re.split(r"(?<=[.;])\s+", text)
+        if FAILED_RUN_ID in sentence
+    ]
     _require(
-        "3.14" in forward_row and "3.15" in forward_row,
-        "docs/COMPATIBILITY.md must track Python 3.14 and 3.15 as forward-compatible",
+        bool(failed_sentences),
+        f"docs/COMPATIBILITY.md must describe run {FAILED_RUN_ID} in prose",
     )
     _require(
-        "continue-on-error: true" in forward_row,
-        "docs/COMPATIBILITY.md must mark Python 3.14 CI as continue-on-error: true",
+        any(
+            FAILED_HEAD_SHA in sentence
+            and re.search(r"\bFAILED\b|\bfailed\b|conclusion=`failure`", sentence)
+            and "documentation/test-contract" in sentence
+            for sentence in failed_sentences
+        ),
+        f"docs/COMPATIBILITY.md must state that run {FAILED_RUN_ID} at head "
+        f"{FAILED_HEAD_SHA!r} FAILED from documentation/test-contract failures "
+        "— a generic 'the run occurred' statement is not sufficient",
     )
     _require(
-        "[UNVERIFIED]" in forward_cells[-1],
-        "docs/COMPATIBILITY.md forward-compatibility targets must remain [UNVERIFIED]",
+        not any(
+            re.search(r"\bsuccess(?:ful)?\b|\bPASS(?:ED)?\b|\bgreen\b", sentence)
+            and not re.search(r"\bFAILED\b|\bfailed\b|conclusion=`failure`", sentence)
+            for sentence in failed_sentences
+        ),
+        f"docs/COMPATIBILITY.md must not describe run {FAILED_RUN_ID} as "
+        "successful, passed, or green",
+    )
+
+    # --- Forward compatibility: 3.14 non-blocking with attributed history; 3.15 untested. ---
+    _require(
+        "Forward compatibility" in rows and "Python 3.15" in rows,
+        "docs/COMPATIBILITY.md must track Python 3.14 and 3.15 as separate "
+        "forward-compatibility rows",
+    )
+    forward = rows["Forward compatibility"]
+    _require(
+        "`3.14`" in forward[1]
+        and forward[2]
+        == "Non-blocking forward compatibility (`continue-on-error: true`)",
+        "docs/COMPATIBILITY.md must classify Python 3.14 as non-blocking forward "
+        "compatibility with continue-on-error: true",
+    )
+    _require(
+        "**PASS**" in forward[3] and "`489 passed`" in forward[3],
+        "docs/COMPATIBILITY.md must report the historical Python 3.14 result "
+        f"from run {HISTORICAL_RUN_ID}",
+    )
+    py315 = rows["Python 3.15"]
+    _require(
+        py315[3] == "**Not tested**",
+        "docs/COMPATIBILITY.md must keep Python 3.15 explicitly 'Not tested'",
+    )
+    _require(
+        not any(
+            FAILED_RUN_ID in cell or "**PASS**" in cell or "**FAIL**" in cell
+            for cell in py315
+        ),
+        "docs/COMPATIBILITY.md must not imply Python 3.15 was executed",
+    )
+    _require(
+        "3.15" not in " ".join(forward),
+        "docs/COMPATIBILITY.md must not fold Python 3.15 into the executed 3.14 row",
+    )
+
+    # --- Windows: Tier-2, outside the blocking matrix, finding kept separate. ---
+    windows = rows["Windows Compatibility"]
+    windows_row = " | ".join(windows)
+    _require(
+        windows[2].startswith("Tier-2 Best-Effort")
+        and "not a blocking Tier-1" in windows[2],
+        "docs/COMPATIBILITY.md must classify Windows as Tier-2 best-effort, not "
+        "part of the blocking Tier-1 matrix",
+    )
+    _require(
+        WINDOWS_FINDING_ID in windows[3],
+        f"docs/COMPATIBILITY.md must keep the Windows {WINDOWS_FINDING_ID} finding "
+        "visible in its result cell",
+    )
+    _require(
+        "**FAIL**" in windows[3] and "`24 failed, 465 passed`" in windows[3],
+        "docs/COMPATIBILITY.md must report the historical Windows Tier-2 result "
+        "honestly as FAIL (24 failed, 465 passed per job)",
+    )
+    _require(
+        "windows-latest" not in rows["Baseline Linux"][1] + rows["Baseline macOS"][1],
+        "docs/COMPATIBILITY.md must not promote Windows into a Tier-1 row",
+    )
+
+    # --- Negative guards: no overclaims, no misattribution. ---
+    _require(
+        not re.search(
+            r"all (?:supported )?(?:platform|combination|target|cell)s? (?:are|is) verified",
+            text,
+            re.IGNORECASE,
+        ),
+        "docs/COMPATIBILITY.md must not claim that all supported combinations "
+        "are verified",
+    )
+    _require(
+        not re.search(
+            rf"{HISTORICAL_RUN_ID}[^.\n]{{0,160}}{FAILED_HEAD_SHA[:12]}|"
+            rf"{FAILED_HEAD_SHA[:12]}[^.\n]{{0,160}}{HISTORICAL_RUN_ID}",
+            text,
+        ),
+        f"docs/COMPATIBILITY.md must not attribute run {HISTORICAL_RUN_ID} to "
+        f"head {FAILED_HEAD_SHA[:12]} (it tested {HISTORICAL_HEAD_SHA[:12]})",
+    )
+    _require(
+        not re.search(
+            rf"{FAILED_RUN_ID}[^.\n]{{0,80}}\b(?:success|passed|green)\b",
+            text,
+            re.IGNORECASE,
+        ),
+        f"docs/COMPATIBILITY.md must not call run {FAILED_RUN_ID} successful",
+    )
+    _require(
+        not re.search(r"3\.15[^.\n]{0,60}\b(?:passed|PASS|verified|executed)\b", text),
+        "docs/COMPATIBILITY.md must not claim Python 3.15 was tested, passed, or "
+        "verified",
+    )
+    _require(
+        WINDOWS_FINDING_ID in text,
+        f"docs/COMPATIBILITY.md must not conceal the Windows {WINDOWS_FINDING_ID} "
+        "status",
+    )
+    _require(
+        not re.search(
+            rf"\[{re.escape('REPO-VERIFIED')}\][^.\n]{{0,40}}{FAILED_HEAD_SHA[:12]}",
+            text,
+        ),
+        "docs/COMPATIBILITY.md must not mark the failed final head as [REPO-VERIFIED]",
+    )
+    _require(
+        "[REPO-VERIFIED]" not in windows_row,
+        "docs/COMPATIBILITY.md must not mark the failing Windows Tier-2 row as "
+        "[REPO-VERIFIED]",
     )
 
 
@@ -517,14 +725,56 @@ def test_readme_distinguishes_supported_ranges_from_verified_combinations() -> N
         "README must document the requires-python range accurately",
     )
     _require(
-        "pydantic>=2.5.3,<3.0.0" in text and "typer>=0.29.2,<1.0.0" in text,
+        "pydantic>=2.5.3,<3.0.0" in text and "typer==0.29.3" in text,
         "README must document the accepted Pydantic and Typer bounds",
     )
     _require(
         "Tier 1" in text and "Tier 2" in text and "3.14" in text,
         "README must document the OD-01 Tier-1/Tier-2 policy and Python 3.14 target",
     )
+    # Attributed hosted evidence: the historical success must be tied to the head
+    # it tested, the executed final-head run must be reported as the failure it
+    # was, and remediation-head verification must remain pending (no overclaim).
     _require(
-        "Hosted CI results are pending" in text or "no hosted CI run" in text,
-        "README must not claim hosted CI compatibility results that do not exist yet",
+        HISTORICAL_RUN_ID in text and HISTORICAL_HEAD_SHA in text,
+        "README must record the historical hosted success with its exact head",
+    )
+    _require(
+        FAILED_RUN_ID in text
+        and FAILED_HEAD_SHA in text
+        and re.search(
+            rf"{re.escape(FAILED_RUN_ID)}[^.\n]{{0,200}}\bfailed\b", text, re.IGNORECASE
+        )
+        is not None,
+        "README must report the final-head run as failed, tied to its exact head",
+    )
+    _require(
+        "pending" in text.lower(),
+        "README must state that remediation-head hosted verification is pending",
+    )
+    _require(
+        re.search(
+            rf"{re.escape(FAILED_RUN_ID)}[^.\n]{{0,200}}\b(?:succeeded|passed|green|successful)\b",
+            text,
+            re.IGNORECASE,
+        )
+        is None,
+        "README must not describe the failed final-head run as successful",
+    )
+    _require(
+        re.search(
+            rf"{re.escape(HISTORICAL_RUN_ID)}[^.\n]{{0,200}}{re.escape(FAILED_HEAD_SHA[:12])}",
+            text,
+        )
+        is None,
+        "README must not attribute the historical success to the failed final head",
+    )
+    _require(
+        re.search(
+            r"all (?:supported )?(?:platform|combination|target|cell)s? (?:are|is) verified",
+            text,
+            re.IGNORECASE,
+        )
+        is None,
+        "README must not claim that all supported combinations are verified",
     )

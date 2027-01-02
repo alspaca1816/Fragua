@@ -3,7 +3,7 @@
 *(Preserves all `45` original CP-1 acceptance criteria while staging `AC-PKG-03` across `CP-03`–`CP-05` per `F-11` and treating `OD-01`–`OD-04` Option A clauses as binding `[OWNER-RATIFIED]` constraints per `F-09`.)*
 
 ## 1. Package Foundation & Import Boundaries (`AC-PKG-01` through `AC-PKG-04`)
-* **`AC-PKG-01` (`[APPROVED]` / `CMP-001`, `PKG-001`):** `pyproject.toml` defines `name = "cliforge"`, `requires-python = ">=3.11"`, `build-backend = "hatchling.build"`, runtime dependencies restricted to `pydantic>=2.5.3,<3.0.0` and `typer>=0.29.2,<1.0.0` (no standalone `click` under `OD-03` `[OWNER-RATIFIED]`), and no `[project.scripts]` executable entrypoint (`TC-001`).
+* **`AC-PKG-01` (`[APPROVED]` / `CMP-001`, `PKG-001`):** `pyproject.toml` defines `name = "cliforge"`, `requires-python = ">=3.11"`, `build-backend = "hatchling.build"`, runtime dependencies restricted to `pydantic>=2.5.3,<3.0.0` and `typer==0.29.3` (no standalone `click` under `OD-03` `[OWNER-RATIFIED]`), and no `[project.scripts]` executable entrypoint (`TC-001`).
 * **`AC-PKG-02` (`[APPROVED]` / `PKG-001`):** `import cliforge` succeeds in a clean environment outside the repository and exposes `cliforge.__version__ == "0.1.0"` and `cliforge.__all__` (`TC-001`, `TC-009`).
 * **`AC-PKG-03` — Staged Core Independence (`[APPROVED]` / `NFR-001`, `OD-03` `[OWNER-RATIFIED]` — `F-11`):**
   * **`AC-PKG-03a` (`CP-03` / `TC-001`):** Importing `cliforge` at the package root and inspecting its PEP 562 `__getattr__` lazy-export registry loads neither `typer` nor `click` in `sys.modules` (`tests/test_package_foundation.py`).

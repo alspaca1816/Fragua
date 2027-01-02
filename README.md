@@ -15,7 +15,7 @@ This is a local development version. No public-index release has been published 
 - Python: `requires-python = ">=3.11"` (Python 3.10 and earlier are unsupported).
 - Runtime dependencies:
   - `pydantic>=2.5.3,<3.0.0`
-  - `typer>=0.29.2,<1.0.0`
+  - `typer==0.29.3`
 - No standalone `click` dependency: Typer vendors its Click integration internally, and CLIForge uses supported public Typer APIs plus structural typing protocols.
 
 The declared ranges above are supported constraints from package metadata. They are not evidence that every Python/dependency combination has been runtime-verified. See [Compatibility Policy (Tier 1 and Tier 2)](#compatibility-policy-tier-1-and-tier-2).
@@ -295,4 +295,4 @@ The compatibility policy is defined in `docs/COMPATIBILITY.md` and ratified by o
 - **Forward compatibility:** Python `3.14` is configured as a non-blocking CI target with `continue-on-error: true`; Python `3.15` remains tracked as non-blocking and untested.
 - **Legacy exclusion:** Python `<3.11` is explicitly excluded by `requires-python`.
 
-`.github/workflows/compatibility.yml` declares the six Tier-1 cells plus the non-blocking Tier-2 Windows and Python `3.14` jobs, and runs the quality gates, tests, build, `twine check`, and isolated wheel verification. The workflow is static configuration only in this local checkout. Hosted CI results are pending because no authorized Git publication or workflow run has occurred; no hosted CI run has executed yet, and no Tier-1 combination is claimed as verified from this README. Compatibility cells remain `[UNVERIFIED]` until green GitHub Actions runs exist, at which point they may be recorded as `[REPO-VERIFIED]` under the policy lifecycle.
+`.github/workflows/compatibility.yml` declares the six Tier-1 cells plus the non-blocking Tier-2 Windows and Python `3.14` jobs, and runs the quality gates, tests, build, `twine check`, and isolated wheel verification. **Hosted CI evidence is attributed to the exact head it tested.** Historical run `53068257076` at head `fe608a6ae8c35e65d79c5a621255aef2392fc406` succeeded (six Tier-1 POSIX cells and Ubuntu Python `3.14`: `489 passed`, 0 failed, 0 skipped each; Windows Tier-2 failed only on the preserved `CI-WINDOWS-01` family). Final-head run `53221420749` at head `3650b7a0e241877dd5ba693dc2106742cb3e33d9` **failed**: two deterministic documentation/test-contract tests in `tests/test_compatibility_matrix.py` disagreed with the reconciled `docs/COMPATIBILITY.md`, so all six POSIX Tier-1 cells reported `2 failed, 487 passed` and the build/`twine`/isolated-wheel steps were skipped; that run is not a compatibility verification of `3650b7a`. Hosted verification of the remediation head is pending and no Tier-1 combination is claimed as verified for a later commit from this README.
